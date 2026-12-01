@@ -8,7 +8,8 @@ const nextConfig = {
     return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
   },
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    // Los organizadores pueden usar imágenes de cualquier dominio HTTPS.
+    remotePatterns: [{ protocol: 'https', hostname: '**' }],
   },
 };
 

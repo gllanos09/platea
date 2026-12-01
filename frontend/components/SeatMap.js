@@ -1,0 +1,78 @@
+'use client';
+
+import { memo, useMemo } from 'react';
+import { money } from '@/lib/format';
+
+const STATUS_LABEL = { AVAILABLE: 'disponible', HELD: 'reservada', SOLD: 'vendida' };
+
+// Vista superior de la sala: x → horizontal, z (distancia al escenario) → vertical.
+function SeatMap({ seats, zonesById, selectedId, onSelect }) {
+  const { box, rows, stage } = useMemo(() => {
+    const xs = seats.map((s) => s.x);
+    const zs = seats.map((s) => s.z);
+    const minX = Math.min(...xs) - 1.2;
+    const maxX = Math.max(...xs) + 0.8;
+    const maxZ = Math.max(...zs) + 0.8;
+    const minZ = Math.min(...zs) - 2.8; // deja espacio para dibujar el escenario sobre la primera fila
+    const firstOfRow = new Map();
+    for (const s of seats) {
+      const cur = firstOfRow.get(s.row);
+      if (!cur || s.number < cur.number) firstOfRow.set(s.row, s);
+    }
+    const stage = { x: minX + 0.9, y: minZ + 0.3, w: maxX - minX - 1.6, h: 1.5 };
+    return { box: { minX, minZ, w: maxX - minX, h: maxZ - minZ }, rows: [...firstOfRow.values()], stage };
+  }, [seats]);
+
+  return (
+    <svg
+      viewBox={`${box.minX} ${box.minZ} ${box.w} ${box.h}`}
+      className="h-auto w-full select-none"
+      role="group"
+      aria-label="Mapa de butacas. El escenario está arriba."
+    >
+      <defs>
+        <linearGradient id="stage" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#f5b544" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#f5b544" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      <rect x={stage.x} y={stage.y} width={stage.w} height={stage.h} rx={0.4} fill="url(#stage)" stroke="#f5b544" strokeOpacity="0.5" strokeWidth={0.04} />
+      <text x={stage.x + stage.w / 2} y={stage.y + stage.h / 2 + 0.2} textAnchor="middle" fontSize={0.55} fill="#f5b544" letterSpacing={0.2}>
+        ESCENARIO
+      </text>
+
+      {rows.map((s) => (
+        <text key={s.row} x={s.x - 0.55} y={s.z + 0.14} textAnchor="end" fontSize={0.36} fill="#a49cb2">
+          {s.row}
+        </text>
+      ))}
+
+      {seats.map((s) => {
+        const zone = zonesById[s.zoneId];
+        const selected = s.id === selectedId;
+        const taken = !s.mine && s.status !== 'AVAILABLE';
+        const fill = s.mine ? '#f5b544' : taken ? (s.status === 'SOLD' ? '#3a3344' : '#8a7340') : zone?.color;
+        return (
+          <circle
+            key={s.id}
+            cx={s.x}
+            cy={s.z}
+            r={selected ? 0.3 : 0.22}
+            fill={fill}
+            opacity={taken ? 0.75 : 1}
+            stroke={selected ? '#ffffff' : s.mine ? '#ffcd6b' : 'none'}
+            strokeWidth={selected ? 0.09 : 0.05}
+            className="cursor-pointer transition-[r] duration-150 hover:opacity-80"
+            onClick={() => onSelect(s.id)}
+          >
+            <title>
+              {`Fila ${s.row} · Butaca ${s.number} · ${zone?.name} ${money(zone?.price)} · ${s.mine ? 'tuya' : STATUS_LABEL[s.status]}`}
+            </title>
+          </circle>
+        );
+      })}
+    </svg>
+  );
+}
+
+export default memo(SeatMap);

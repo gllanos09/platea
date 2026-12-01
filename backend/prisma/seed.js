@@ -43,7 +43,7 @@ async function main() {
       'Charlas sobre Next.js, arquitectura de APIs con Express y despliegue en la nube. Auditorio con filas escalonadas: revisa la vista desde tu asiento.',
     venueName: 'Auditorio Central',
     venueTemplate: 'AUDITORIUM',
-    startsAt: inDays(4, 9),
+    startsAt: inDays(8, 9),
     imageUrl: img('1540575467063-178a50c2df87'),
     prices: { FRONT: 60, MIDDLE: 45, BACK: 30 },
   });

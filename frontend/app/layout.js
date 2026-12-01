@@ -1,6 +1,5 @@
 import { Fraunces, Inter } from 'next/font/google';
 import Navbar from '@/components/Navbar';
-import { getSessionUser } from '@/lib/server-api';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -16,12 +15,15 @@ export const metadata = {
   openGraph: { siteName: 'Platea', type: 'website', locale: 'es_PE' },
 };
 
-export default async function RootLayout({ children }) {
-  const user = await getSessionUser();
+export const viewport = { themeColor: '#0c0a10' };
+
+// El layout NO lee cookies: así las páginas públicas pueden ser estáticas (SSG/ISR).
+// La sesión de la barra se obtiene en el cliente (Navbar → /api/auth/me).
+export default function RootLayout({ children }) {
   return (
     <html lang="es" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh antialiased">
-        <Navbar user={user} />
+        <Navbar />
         <main>{children}</main>
       </body>
     </html>

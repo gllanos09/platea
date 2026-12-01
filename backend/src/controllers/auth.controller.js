@@ -52,3 +52,10 @@ export async function me(req, res) {
   if (!user) throw notFound('Usuario no encontrado');
   res.json({ user: publicUser(user) });
 }
+
+// Para la barra de navegación: responde 200 siempre ({ user: null } si no hay sesión).
+export async function session(req, res) {
+  if (!req.user) return res.json({ user: null });
+  const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+  res.json({ user: user ? publicUser(user) : null });
+}

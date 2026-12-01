@@ -9,6 +9,7 @@ Base: `/api`. Respuestas en JSON. Errores: `{ "error": "mensaje" }` (en 400 incl
 | POST | `/auth/login` | público | Valida credenciales, setea cookie httpOnly | 200, 400, 401, 429 |
 | POST | `/auth/logout` | — | Borra cookie | 204 |
 | GET | `/auth/me` | autenticado | Usuario actual | 200, 401 |
+| GET | `/auth/session` | público | Usuario actual o `null` (para la barra de navegación, siempre 200) | 200 |
 
 Rate limit: login 30 intentos **fallidos** / 15 min por IP; registro 120 / 15 min por IP (un aula comparte IP).
 
