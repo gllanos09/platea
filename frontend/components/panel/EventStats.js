@@ -49,7 +49,7 @@ export default function EventStats({ eventId }) {
       </Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-semibold sm:text-4xl">{event.title}</h1>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">{event.title}</h1>
           <p className="text-muted">
             {capitalize(dateLong(event.startsAt))} · {time(event.startsAt)}
           </p>

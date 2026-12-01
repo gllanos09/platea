@@ -17,7 +17,7 @@ export default async function PanelPage() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-semibold">Mis eventos</h1>
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Mis eventos</h1>
           <p className="mt-1 text-muted">
             {totalSold} entradas vendidas · {money(totalRevenue)} recaudados
           </p>
@@ -53,7 +53,7 @@ export default async function PanelPage() {
                       {TEMPLATE_LABEL[e.venueTemplate]} · {e.availability.total} butacas
                     </span>
                   </div>
-                  <h2 className="mt-2 truncate font-display text-xl font-semibold">{e.title}</h2>
+                  <h2 className="mt-2 truncate text-xl font-extrabold">{e.title}</h2>
                   <p className="text-sm text-muted">
                     {capitalize(dateLong(e.startsAt))} · {time(e.startsAt)} · {e.venueName}
                   </p>

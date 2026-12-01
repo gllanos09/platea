@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2; /* crema cálido */
+  --background: #f4f4f7;
   --surface: #ffffff;
-  --surface-2: #f3eee6;
-  --border: #e9e2d7;
-  --foreground: #1a1423;
-  --muted: #6b6377;
-  --primary: #e0245e; /* rojo telón */
-  --primary-strong: #be1a4d;
-  --accent: #f5a524; /* dorado de reflector */
+  --surface-2: #f0eff4;
+  --border: #e4e3ea;
+  --foreground: #16121d;
+  --muted: #6a6676;
+  --primary: #e0245e; /* rojo Platea */
+  --primary-strong: #c0184c;
+  --accent: #f5a524; /* dorado reflector */
   --accent-strong: #ffcd6b;
-  --night: #120d18; /* secciones oscuras (sala 3D, hero) */
+  --night: #1a1024; /* morado noche: cabeceras y sala 3D */
+  --night-2: #2a1838;
   --danger: #dc2626;
   --success: #059669;
 }
@@ -28,10 +29,11 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-night: var(--night);
+  --color-night-2: var(--night-2);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-jakarta);
 }
 
 html {
@@ -44,6 +46,13 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+  letter-spacing: -0.02em;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
@@ -52,69 +61,59 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-primary text-white shadow-[0_8px_24px_-8px_rgb(224_36_94/0.6)] hover:bg-primary-strong hover:shadow-[0_10px_28px_-8px_rgb(224_36_94/0.75)];
+  @apply btn bg-primary text-white hover:bg-primary-strong;
+}
+@utility btn-dark {
+  @apply btn bg-foreground text-white hover:bg-black;
 }
 @utility btn-ghost {
-  @apply btn border border-border bg-surface text-foreground hover:border-foreground/30 hover:bg-surface-2;
+  @apply btn border border-border bg-surface text-foreground hover:border-foreground/40;
 }
 @utility btn-light {
-  @apply btn bg-white/15 text-white ring-1 ring-white/30 backdrop-blur hover:bg-white/25;
+  @apply btn bg-white text-foreground hover:bg-white/90;
 }
 @utility input {
   @apply w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-4 focus:ring-primary/10;
 }
 @utility card {
-  @apply rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgb(26_20_35/0.04),0_8px_24px_-12px_rgb(26_20_35/0.12)];
+  @apply rounded-2xl border border-border bg-surface;
 }
-
-/* Haces de luz del hero */
-@keyframes sweep {
-  0%,
-  100% {
-    transform: rotate(-18deg);
-  }
-  50% {
-    transform: rotate(18deg);
-  }
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-foreground;
 }
-.beam {
-  position: absolute;
-  top: -10%;
-  width: 34%;
-  height: 130%;
-  transform-origin: 50% 0%;
-  background: linear-gradient(to bottom, rgb(255 205 107 / 0.55), rgb(255 205 107 / 0) 75%);
-  filter: blur(18px);
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
-  animation: sweep 9s ease-in-out infinite;
-  mix-blend-mode: screen;
+@utility section-title {
+  @apply text-2xl font-extrabold tracking-tight sm:text-3xl;
 }
 
 @keyframes kenburns {
   from {
-    transform: scale(1.05) translate3d(0, 0, 0);
+    transform: scale(1.04);
   }
   to {
-    transform: scale(1.15) translate3d(-2%, -2%, 0);
+    transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
   }
 }
 .kenburns {
-  animation: kenburns 18s ease-out infinite alternate;
+  animation: kenburns 16s ease-out infinite alternate;
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+/* Entrada con muescas laterales (tipo ticket físico) */
+.ticket-stub {
+  --notch: 14px;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
 }
-.marquee {
-  animation: marquee 40s linear infinite;
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beam,
-  .kenburns,
-  .marquee {
+  .kenburns {
     animation: none;
   }
   html {

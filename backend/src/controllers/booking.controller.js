@@ -43,7 +43,7 @@ export async function createOrderCtrl(req, res) {
 export async function getOrder(req, res) {
   const order = await prisma.order.findFirst({
     where: { id: req.valid.params.id, userId: req.user.id },
-    include: { event: { select: { title: true, slug: true, venueName: true, startsAt: true } } },
+    include: { event: { select: { title: true, slug: true, venueName: true, startsAt: true, imageUrl: true } } },
   });
   if (!order) return res.status(404).json({ error: 'Orden no encontrada' });
   const items = await prisma.orderItem.findMany({ where: { orderId: order.id } });

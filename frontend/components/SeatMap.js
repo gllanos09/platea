@@ -53,22 +53,14 @@ function SeatMap({ seats, zonesById, selectedId, onSelect }) {
         const taken = !s.mine && s.status !== 'AVAILABLE';
         const fill = s.mine ? '#f5a524' : taken ? (s.status === 'SOLD' ? '#cfc8d6' : '#e5cf9a') : zone?.color;
         return (
-          <circle
-            key={s.id}
-            cx={s.x}
-            cy={s.z}
-            r={selected ? 0.3 : 0.22}
-            fill={fill}
-            opacity={taken ? 0.9 : 1}
-            stroke={selected ? '#1a1423' : s.mine ? '#92400e' : 'none'}
-            strokeWidth={selected ? 0.09 : 0.05}
-            className="cursor-pointer transition-[r] duration-150 hover:opacity-80"
-            onClick={() => onSelect(s.id)}
-          >
+          <g key={s.id} className="cursor-pointer transition-opacity hover:opacity-75" onClick={() => onSelect(s.id)} role="button" aria-label={`Fila ${s.row} butaca ${s.number}`}>
             <title>
               {`Fila ${s.row} · Butaca ${s.number} · ${zone?.name} ${money(zone?.price)} · ${s.mine ? 'tuya' : STATUS_LABEL[s.status]}`}
             </title>
-          </circle>
+            {/* Butaca: respaldo + asiento */}
+            <rect x={s.x - 0.21} y={s.z - 0.22} width={0.42} height={0.4} rx={0.1} fill={fill} opacity={taken ? 0.9 : 1} stroke={selected ? '#16121d' : s.mine ? '#92400e' : 'none'} strokeWidth={selected ? 0.08 : 0.05} />
+            <rect x={s.x - 0.15} y={s.z + 0.12} width={0.3} height={0.07} rx={0.03} fill="#16121d" opacity={0.18} />
+          </g>
         );
       })}
     </svg>

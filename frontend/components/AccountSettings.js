@@ -68,7 +68,7 @@ export default function AccountSettings() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <Reveal>
-        <h1 className="font-display text-4xl font-semibold">Mi cuenta</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Mi cuenta</h1>
         <p className="mt-1 text-muted">
           {ROLE_LABEL[user.role]} · miembro desde el {dateLong(user.createdAt)}
         </p>

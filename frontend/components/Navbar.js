@@ -1,10 +1,13 @@
 'use client';
 
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'motion/react';
+import { ChevronDown, LayoutDashboard, LogOut, MapPin, Search, Settings, ShieldCheck, Ticket } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import Logo from '@/components/Logo';
 import { api } from '@/lib/api';
+import { CATEGORIES } from '@/lib/categories';
 
 const ROLE_LABEL = { ADMIN: 'Administrador', ORGANIZER: 'Organizador', BUYER: 'Comprador' };
 
@@ -17,16 +20,26 @@ const initials = (name = '') =>
     .join('');
 
 export default function Navbar() {
+  return (
+    <Suspense fallback={<header className="h-[124px] border-b border-border bg-surface" />}>
+      <NavbarInner />
+    </Suspense>
+  );
+}
+
+function NavbarInner() {
   const router = useRouter();
   const pathname = usePathname();
+  const params = useSearchParams();
   const [user, setUser] = useState(undefined); // undefined = cargando
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [q, setQ] = useState(params.get('q') ?? '');
   const menuRef = useRef(null);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 8));
 
-  // Se vuelve a consultar al cambiar de página (por ejemplo, después de iniciar sesión).
+  // En la compra (butacas / pago) la cabecera se simplifica, como en los cines.
+  const focusMode = pathname.includes('/butacas') || pathname.startsWith('/checkout');
+  const activeCat = pathname === '/eventos' ? params.get('categoria') : null;
+
   useEffect(() => {
     let active = true;
     setOpen(false);
@@ -38,7 +51,6 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  // Cierra el menú al hacer clic fuera o con Escape.
   useEffect(() => {
     if (!open) return;
     const onClick = (e) => !menuRef.current?.contains(e.target) && setOpen(false);
@@ -51,6 +63,11 @@ export default function Navbar() {
     };
   }, [open]);
 
+  function search(e) {
+    e.preventDefault();
+    router.push(q.trim() ? `/eventos?q=${encodeURIComponent(q.trim())}` : '/eventos');
+  }
+
   async function logout() {
     setOpen(false);
     await api('/auth/logout', { method: 'POST' });
@@ -59,40 +76,38 @@ export default function Navbar() {
     router.refresh();
   }
 
-  const navLink = (href, label, extra = '') => {
-    const active = pathname === href || pathname.startsWith(href + '/');
-    return (
-      <Link href={href} className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition hover:text-foreground ${active ? 'text-foreground' : 'text-muted'} ${extra}`}>
-        {active && (
-          <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-surface-2" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
-        )}
-        {label}
-      </Link>
-    );
-  };
-
   const isOrganizer = user?.role === 'ORGANIZER' || user?.role === 'ADMIN';
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled ? 'border-b border-border bg-background/85 shadow-[0_6px_24px_-16px_rgb(26_20_35/0.35)] backdrop-blur-lg' : 'border-b border-transparent bg-background'
-      }`}
-    >
-      <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 transition-all duration-300 ${scrolled ? 'h-14' : 'h-18'}`}>
-        <div className="flex items-center gap-6">
-          <Link href="/" className="group flex items-center gap-2 font-display text-2xl font-semibold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary text-base text-white transition group-hover:rotate-[-8deg]">P</span>
-            Platea
-          </Link>
-          <div className="hidden items-center gap-1 sm:flex">
-            {navLink('/eventos', 'Eventos')}
-            {user && navLink('/mis-entradas', 'Mis entradas')}
-          </div>
-        </div>
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-lg">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4">
+        <Link href="/" aria-label="Platea, inicio">
+          <Logo />
+        </Link>
 
-        <div className="flex items-center gap-2">
-          <span className="sm:hidden">{navLink('/eventos', 'Eventos')}</span>
+        <form onSubmit={search} className="relative mx-auto hidden max-w-xl flex-1 md:block" role="search">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Busca eventos, artistas o recintos"
+            className="h-12 w-full rounded-full border border-border bg-surface-2/60 pl-5 pr-14 text-sm outline-none transition focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
+            aria-label="Buscar"
+          />
+          <button className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-full bg-primary text-white transition hover:bg-primary-strong" aria-label="Buscar">
+            <Search className="size-4" strokeWidth={2.5} />
+          </button>
+        </form>
+
+        <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <span className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted lg:flex">
+            <MapPin className="size-4 text-primary" /> Lima
+          </span>
+          {user && (
+            <Link href="/mis-entradas" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-surface-2 sm:flex">
+              <Ticket className="size-4" /> Mis entradas
+            </Link>
+          )}
+
           {user === undefined ? (
             <span className="h-10 w-28 animate-pulse rounded-full bg-surface-2" aria-hidden />
           ) : user ? (
@@ -101,54 +116,56 @@ export default function Navbar() {
                 onClick={() => setOpen((o) => !o)}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm font-medium transition hover:border-foreground/30"
+                className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm font-semibold transition hover:border-foreground/30"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-primary to-accent text-xs font-bold text-white">
-                  {initials(user.name)}
-                </span>
-                <span className="hidden max-w-32 truncate sm:block">{user.name.split(' ')[0]}</span>
-                <motion.svg animate={{ rotate: open ? 180 : 0 }} width="12" height="12" viewBox="0 0 12 12" className="text-muted" aria-hidden>
-                  <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-                </motion.svg>
+                <span className="grid size-8 place-items-center rounded-full bg-night text-xs font-bold text-white">{initials(user.name)}</span>
+                <span className="hidden max-w-28 truncate sm:block">{user.name.split(' ')[0]}</span>
+                <ChevronDown className={`size-4 text-muted transition ${open ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
                 {open && (
                   <motion.div
                     role="menu"
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                    className="card absolute right-0 mt-2 w-64 origin-top-right overflow-hidden p-1.5"
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_48px_-12px_rgb(22_18_29/0.25)]"
                   >
-                    <div className="px-3 py-2.5">
-                      <p className="truncate font-semibold">{user.name}</p>
-                      <p className="truncate text-xs text-muted">{user.email}</p>
-                      <span className="mt-1.5 inline-block rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
-                        {ROLE_LABEL[user.role]}
-                      </span>
+                    <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-night text-sm font-bold text-white">{initials(user.name)}</span>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{user.name}</p>
+                        <p className="truncate text-xs text-muted">{user.email}</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">{ROLE_LABEL[user.role]}</p>
+                      </div>
                     </div>
-                    <div className="my-1 h-px bg-border" />
-                    <MenuLink href="/cuenta" icon="⚙️">
-                      Mi cuenta
-                    </MenuLink>
-                    <MenuLink href="/mis-entradas" icon="🎟️">
-                      Mis entradas
-                    </MenuLink>
-                    {isOrganizer && (
-                      <MenuLink href="/panel" icon="📊">
-                        Panel del organizador
+                    <div className="mt-1 space-y-0.5">
+                      <MenuLink href="/mis-entradas" Icon={Ticket}>
+                        Mis entradas
                       </MenuLink>
-                    )}
-                    {user.role === 'ADMIN' && (
-                      <MenuLink href="/admin" icon="🛡️">
-                        Administración
+                      {isOrganizer && (
+                        <MenuLink href="/panel" Icon={LayoutDashboard}>
+                          Panel del organizador
+                        </MenuLink>
+                      )}
+                      {user.role === 'ADMIN' && (
+                        <MenuLink href="/admin" Icon={ShieldCheck}>
+                          Administración
+                        </MenuLink>
+                      )}
+                      <MenuLink href="/cuenta" Icon={Settings}>
+                        Ajustes de cuenta
                       </MenuLink>
-                    )}
-                    <div className="my-1 h-px bg-border" />
-                    <button role="menuitem" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-danger transition hover:bg-danger/5">
-                      <span aria-hidden>↩</span> Cerrar sesión
+                    </div>
+                    <div className="my-1.5 h-px bg-border" />
+                    <button
+                      role="menuitem"
+                      onClick={logout}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-danger transition hover:bg-danger/5"
+                    >
+                      <LogOut className="size-4" /> Cerrar sesión
                     </button>
                   </motion.div>
                 )}
@@ -156,26 +173,52 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/login" className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-muted hover:text-foreground sm:block">
-                Ingresar
+              <Link href="/registro" className="hidden rounded-full px-4 py-2.5 text-sm font-semibold transition hover:bg-surface-2 sm:block">
+                Registrarse
               </Link>
-              <Link href="/registro" className="btn-primary !py-2">
-                Crear cuenta
+              <Link href="/login" className="btn-dark">
+                Iniciar sesión
               </Link>
             </>
           )}
         </div>
-      </nav>
+      </div>
+
+      {!focusMode && (
+        <nav className="border-t border-border/70" aria-label="Categorías">
+          <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4">
+            <CatLink href="/eventos" active={pathname === '/eventos' && !activeCat}>
+              Todos los eventos
+            </CatLink>
+            {Object.entries(CATEGORIES).map(([key, c]) => (
+              <CatLink key={key} href={`/eventos?categoria=${key}`} active={activeCat === key} Icon={c.Icon}>
+                {c.label}
+              </CatLink>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
 
-function MenuLink({ href, icon, children }) {
+function CatLink({ href, active, Icon, children }) {
   return (
-    <Link href={href} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition hover:bg-surface-2">
-      <span aria-hidden className="w-5 text-center">
-        {icon}
-      </span>
+    <Link
+      href={href}
+      className={`relative flex h-12 shrink-0 items-center gap-2 px-3 text-sm font-semibold transition ${active ? 'text-primary' : 'text-muted hover:text-foreground'}`}
+    >
+      {Icon && <Icon className="size-4" />}
+      {children}
+      {active && <motion.span layoutId="cat-underline" className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-primary" />}
+    </Link>
+  );
+}
+
+function MenuLink({ href, Icon, children }) {
+  return (
+    <Link href={href} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-surface-2">
+      <Icon className="size-4 text-muted" />
       {children}
     </Link>
   );

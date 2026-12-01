@@ -25,7 +25,7 @@ export default function EventCountdown({ startsAt }) {
     <div className="grid grid-cols-4 gap-2" aria-label="Tiempo para el evento">
       {(values ?? parts(0)).map(([v, label]) => (
         <div key={label} className="rounded-xl bg-surface-2 py-2 text-center">
-          <p className="font-display text-2xl font-semibold tabular-nums">{values ? String(v).padStart(2, '0') : '--'}</p>
+          <p className="text-2xl font-extrabold tabular-nums">{values ? String(v).padStart(2, '0') : '--'}</p>
           <p className="text-[11px] uppercase tracking-wider text-muted">{label}</p>
         </div>
       ))}

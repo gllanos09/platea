@@ -4,7 +4,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, Timer } from 'lucide-react';
 import Countdown from '@/components/Countdown';
+import PurchaseSteps from '@/components/PurchaseSteps';
 import SeatMap from '@/components/SeatMap';
 import { api } from '@/lib/api';
 import { money } from '@/lib/format';
@@ -113,13 +115,25 @@ export default function SeatPicker({ event }) {
   const selFree = selected && selected.status === 'AVAILABLE' && !selected.mine;
 
   return (
+    <>
+    <PurchaseSteps
+      step={1}
+      event={event}
+      right={
+        holdUntil && (
+          <span className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+            <Timer className="size-4" /> <Countdown until={holdUntil} onExpire={load} />
+          </span>
+        )
+      }
+    />
     <div className="mx-auto max-w-7xl px-4 pb-32 pt-6 lg:pb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={`/eventos/${event.slug}`} className="text-sm text-muted hover:text-foreground">
-            ← {event.title}
+          <Link href={`/eventos/${event.slug}`} className="flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
+            <ChevronLeft className="size-4" /> Volver al evento
           </Link>
-          <h1 className="font-display text-3xl font-semibold">Elige tu butaca</h1>
+          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Elige tus butacas</h1>
         </div>
         <Legend zones={event.zones} />
       </div>
@@ -159,7 +173,7 @@ export default function SeatPicker({ event }) {
         </section>
 
         <div className="space-y-4">
-          <section className="card p-3" aria-label="Mapa de butacas">
+          <section className="card p-4" aria-label="Mapa de butacas">
             <SeatMap seats={seats} zonesById={zonesById} selectedId={selectedId} onSelect={select} />
           </section>
 
@@ -234,6 +248,7 @@ export default function SeatPicker({ event }) {
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -260,7 +275,7 @@ function Summary({ className, mine, zonesById, total, holdUntil, busy, onRelease
   return (
     <section className={`card p-4 ${className}`}>
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Tus butacas</h2>
+        <h2 className="font-bold">Tus butacas</h2>
         {holdUntil && (
           <p className="text-sm text-muted">
             Reservadas por <Countdown until={holdUntil} onExpire={onExpire} />

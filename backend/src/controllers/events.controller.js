@@ -76,6 +76,16 @@ export async function listPublished(_req, res) {
   res.json({ events: result });
 }
 
+async function zonesWithAvailability(event) {
+  const rows = await prisma.$queryRaw`
+    SELECT "zoneId",
+      COUNT(*)::int AS total,
+      COUNT(*) FILTER (WHERE status = 'AVAILABLE' OR (status = 'HELD' AND "heldUntil" < now()))::int AS available
+    FROM "Seat" WHERE "eventId" = ${event.id} GROUP BY "zoneId"`;
+  const byZone = Object.fromEntries(rows.map((r) => [r.zoneId, r]));
+  return event.zones.map((z) => ({ ...serializeZone(z), total: byZone[z.id]?.total ?? 0, available: byZone[z.id]?.available ?? 0 }));
+}
+
 export async function getBySlug(req, res) {
   const event = await prisma.event.findUnique({
     where: { slug: req.params.slug },
@@ -106,7 +116,7 @@ export async function getBySlug(req, res) {
       startsAt: event.startsAt,
       status: event.status,
       organizer: event.organizer.name,
-      zones: event.zones.map(serializeZone),
+      zones: await zonesWithAvailability(event),
       availability: await seatAvailability(event.id),
     },
   });

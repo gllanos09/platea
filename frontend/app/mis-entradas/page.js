@@ -12,7 +12,7 @@ export default async function MyTicketsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
-      <h1 className="font-display text-4xl font-semibold">Mis entradas</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Mis entradas</h1>
       {orders.length === 0 ? (
         <div className="card mt-8 p-8 text-center">
           <p className="text-muted">Todavía no tienes entradas.</p>
@@ -26,7 +26,7 @@ export default async function MyTicketsPage() {
             <section key={o.id}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <Link href={`/eventos/${o.event.slug}`} className="font-display text-2xl font-semibold hover:text-primary">
+                  <Link href={`/eventos/${o.event.slug}`} className="text-2xl font-extrabold hover:text-primary">
                     {o.event.title}
                   </Link>
                   <p className="text-sm text-muted">
@@ -37,7 +37,7 @@ export default async function MyTicketsPage() {
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {o.tickets.map((t) => (
-                  <TicketQR key={t.id} ticket={t} />
+                  <TicketQR key={t.id} ticket={t} event={o.event} />
                 ))}
               </div>
             </section>

@@ -68,7 +68,7 @@ export default function EventForm() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-display text-4xl font-semibold">Nuevo evento</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Nuevo evento</h1>
       <p className="mt-1 text-muted">Elige el recinto y Platea genera todas las butacas con su vista 3D.</p>
 
       <form onSubmit={submit} className="mt-8 space-y-6" noValidate>

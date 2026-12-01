@@ -9,7 +9,7 @@ export default function CheckInPage() {
       <Link href="/panel" className="text-sm text-muted hover:text-foreground">
         ← Mis eventos
       </Link>
-      <h1 className="mt-2 font-display text-4xl font-semibold">Puerta de ingreso</h1>
+      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Puerta de ingreso</h1>
       <p className="mt-1 mb-6 text-muted">Cada entrada solo puede usarse una vez.</p>
       <CheckInBox />
     </div>

@@ -39,7 +39,7 @@ export default function AuthForm({ mode }) {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-md flex-col justify-center px-4 py-10">
-      <h1 className="font-display text-4xl font-semibold">{isRegister ? 'Crea tu cuenta' : 'Bienvenido de vuelta'}</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">{isRegister ? 'Crea tu cuenta' : 'Bienvenido de vuelta'}</h1>
       <p className="mt-2 text-muted">
         {isRegister ? 'Elige tu butaca viendo el escenario desde ahí.' : 'Ingresa para reservar tus butacas.'}
       </p>

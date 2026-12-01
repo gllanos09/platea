@@ -14,7 +14,7 @@ export default async function AdminPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl font-semibold">Administración</h1>
+      <h1 className="text-3xl font-extrabold sm:text-4xl">Administración</h1>
 
       {stats && (
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
