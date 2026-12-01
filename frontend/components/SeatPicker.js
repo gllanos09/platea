@@ -141,7 +141,7 @@ export default function SeatPicker({ event }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_400px]">
         {/* Vista 3D */}
         <section className="relative h-[46vh] overflow-hidden rounded-2xl bg-night shadow-[0_24px_48px_-24px_rgb(26_20_35/0.6)] lg:h-[calc(100dvh-12rem)]" aria-label="Vista 3D de la sala">
-          <SeatView3D seats={seats} zones={event.zones} selected={selected} mode={mode} template={event.venueTemplate} />
+          <SeatView3D seats={seats} zones={event.zones} selected={selected} mode={mode} template={event.venueTemplate} category={event.category} videoUrl={event.videoUrl} imageUrl={event.imageUrl} />
           <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-black/60 p-1 text-xs backdrop-blur">
             <button
               onClick={() => setMode('seat')}
