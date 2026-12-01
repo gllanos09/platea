@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Supabase: DATABASE_URL = pooler (puerto 6543, para la app); DIRECT_URL = conexión directa (5432, para migraciones)
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  BUYER
+}
+
+enum VenueTemplate {
+  THEATER
+  AUDITORIUM
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum SeatStatus {
+  AVAILABLE
+  HELD
+  SOLD
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(BUYER)
+  createdAt    DateTime @default(now())
+
+  events    Event[]
+  orders    Order[]
+  heldSeats Seat[]
+}
+
+model Event {
+  id            String        @id @default(uuid())
+  organizerId   String
+  title         String
+  slug          String        @unique
+  description   String
+  imageUrl      String?
+  venueName     String
+  venueTemplate VenueTemplate
+  startsAt      DateTime
+  status        EventStatus   @default(DRAFT)
+  createdAt     DateTime      @default(now())
+
+  organizer User    @relation(fields: [organizerId], references: [id])
+  zones     Zone[]
+  seats     Seat[]
+  orders    Order[]
+
+  @@index([status, startsAt])
+}
+
+model Zone {
+  id      String  @id @default(uuid())
+  eventId String
+  key     String
+  name    String
+  price   Decimal @db.Decimal(10, 2)
+  color   String
+
+  event Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seats Seat[]
+
+  @@unique([eventId, key])
+}
+
+model Seat {
+  id        String     @id @default(uuid())
+  eventId   String
+  zoneId    String
+  row       String
+  number    Int
+  x         Float
+  y         Float
+  z         Float
+  status    SeatStatus @default(AVAILABLE)
+  heldById  String?
+  heldUntil DateTime?
+
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  zone   Zone    @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  heldBy User?   @relation(fields: [heldById], references: [id])
+  ticket Ticket?
+
+  @@unique([eventId, row, number])
+  @@index([eventId, status])
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  userId    String
+  eventId   String
+  total     Decimal     @db.Decimal(10, 2)
+  status    OrderStatus @default(PENDING)
+  expiresAt DateTime
+  cardLast4 String?
+  paidAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+  items   OrderItem[]
+}
+
+// Butacas incluidas en una orden PENDING (antes de emitir tickets)
+model OrderItem {
+  id      String  @id @default(uuid())
+  orderId String
+  seatId  String
+  price   Decimal @db.Decimal(10, 2)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, seatId])
+}
+
+model Ticket {
+  id          String    @id @default(uuid())
+  orderId     String
+  seatId      String    @unique
+  code        String    @unique
+  checkedInAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seat  Seat  @relation(fields: [seatId], references: [id], onDelete: Cascade)
+}
