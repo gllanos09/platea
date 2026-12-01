@@ -3,6 +3,7 @@
 ## Diagrama E-R
 ```mermaid
 erDiagram
+  VENUE ||--o{ EVENT : "se realiza en"
   USER ||--o{ EVENT : organiza
   USER ||--o{ ORDER : compra
   USER ||--o{ SEAT : "reserva (held_by)"
@@ -21,9 +22,23 @@ erDiagram
     enum role "ADMIN|ORGANIZER|BUYER"
     datetime createdAt
   }
+  VENUE {
+    uuid id PK
+    string slug UK
+    string name
+    string district
+    string address
+    enum template "THEATER|AUDITORIUM"
+    text description
+  }
   EVENT {
     uuid id PK
     uuid organizerId FK
+    uuid venueId FK
+    enum category "CONCIERTO|TEATRO|STANDUP|DANZA|CONFERENCIA|INFANTIL"
+    string videoUrl
+    int durationMin
+    int minAge
     string title
     string slug UK
     text description
@@ -71,6 +86,8 @@ erDiagram
     datetime checkedInAt
   }
 ```
+
+Recintos: catálogo de lugares reales de Lima (Gran Teatro Nacional, Teatro Municipal, Canout, La Plaza, Peruano Japonés, Centro de Convenciones). Cada recinto usa una plantilla de butacas (modelo referencial, no el plano oficial). El evento copia `venueName` y `venueTemplate` al crearse para conservar el histórico aunque el recinto cambie.
 
 Restricciones clave:
 - `SEAT (eventId, row, number)` único.

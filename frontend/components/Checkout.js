@@ -110,8 +110,8 @@ export default function Checkout({ orderId }) {
           </div>
         ) : (
           <div className="card space-y-4 p-6">
-            <div className="rounded-xl border border-dashed border-accent/40 bg-accent/5 p-3 text-xs text-muted">
-              <p className="font-semibold text-accent">Pasarela simulada (modo prueba)</p>
+            <div className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3 text-xs text-muted">
+              <p className="font-semibold text-primary">Pasarela simulada (modo prueba)</p>
               Aprobada: <code className="text-foreground">4242 4242 4242 4242</code> · Rechazada:{' '}
               <code className="text-foreground">4000 0000 0000 0002</code> · Cualquier fecha futura y CVC.
             </div>

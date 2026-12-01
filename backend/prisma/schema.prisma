@@ -20,6 +20,15 @@ enum VenueTemplate {
   AUDITORIUM
 }
 
+enum Category {
+  CONCIERTO
+  TEATRO
+  STANDUP
+  DANZA
+  CONFERENCIA
+  INFANTIL
+}
+
 enum EventStatus {
   DRAFT
   PUBLISHED
@@ -50,6 +59,20 @@ model User {
   heldSeats Seat[]
 }
 
+// Recintos reales de Lima. La distribución de butacas es un modelo referencial (plantilla).
+model Venue {
+  id          String        @id @default(uuid())
+  slug        String        @unique
+  name        String
+  district    String
+  address     String
+  template    VenueTemplate
+  description String
+  createdAt   DateTime      @default(now())
+
+  events Event[]
+}
+
 model Event {
   id            String        @id @default(uuid())
   organizerId   String
@@ -57,13 +80,19 @@ model Event {
   slug          String        @unique
   description   String
   imageUrl      String?
+  venueId       String?
   venueName     String
   venueTemplate VenueTemplate
+  category      Category      @default(TEATRO)
+  videoUrl      String?
+  durationMin   Int?
+  minAge        Int?
   startsAt      DateTime
   status        EventStatus   @default(DRAFT)
   createdAt     DateTime      @default(now())
 
   organizer User    @relation(fields: [organizerId], references: [id])
+  venue     Venue?  @relation(fields: [venueId], references: [id])
   zones     Zone[]
   seats     Seat[]
   orders    Order[]

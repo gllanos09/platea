@@ -22,7 +22,9 @@ export function serializeZone(z) {
 
 // Crea el evento, sus zonas y todas sus butacas (generadas desde la plantilla) en una sola transacción.
 export async function createEvent(organizerId, data) {
-  const template = getTemplate(data.venueTemplate);
+  const venue = await prisma.venue.findUnique({ where: { id: data.venueId } });
+  if (!venue) throw badRequest('Recinto no encontrado');
+  const template = getTemplate(venue.template);
   const missing = template.zones.filter((z) => !(z.key in data.prices));
   if (missing.length) throw badRequest(`Falta precio para: ${missing.map((z) => z.name).join(', ')}`);
 
@@ -35,8 +37,13 @@ export async function createEvent(organizerId, data) {
           slug: slugify(data.title),
           description: data.description,
           imageUrl: data.imageUrl || null,
-          venueName: data.venueName,
-          venueTemplate: data.venueTemplate,
+          videoUrl: data.videoUrl || null,
+          category: data.category,
+          durationMin: data.durationMin ?? null,
+          minAge: data.minAge ?? null,
+          venueId: venue.id,
+          venueName: venue.name,
+          venueTemplate: venue.template,
           startsAt: data.startsAt,
           zones: {
             create: template.zones.map((z) => ({ key: z.key, name: z.name, color: z.color, price: data.prices[z.key] })),

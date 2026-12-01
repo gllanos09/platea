@@ -11,5 +11,7 @@ router.post('/login', loginLimiter, validate(ctrl.loginSchema), ctrl.login);
 router.post('/logout', ctrl.logout);
 router.get('/me', requireAuth, ctrl.me);
 router.get('/session', optionalAuth, ctrl.session);
+router.patch('/me', requireAuth, validate(ctrl.profileSchema), ctrl.updateProfile);
+router.post('/password', requireAuth, loginLimiter, validate(ctrl.passwordSchema), ctrl.changePassword);
 
 export default router;

@@ -11,7 +11,7 @@ const EYE_HEIGHT = 1.15; // altura de los ojos de una persona sentada (m)
 const COLORS = {
   sold: new THREE.Color('#3a3344'),
   held: new THREE.Color('#8a7340'),
-  mine: new THREE.Color('#f5b544'),
+  mine: new THREE.Color('#f5a524'),
   selected: new THREE.Color('#ffffff'),
 };
 

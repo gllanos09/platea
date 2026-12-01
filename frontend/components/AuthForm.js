@@ -74,7 +74,7 @@ export default function AuthForm({ mode }) {
                 <label
                   key={value}
                   className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm transition ${
-                    form.role === value ? 'border-accent bg-accent/10 text-accent' : 'border-border text-muted'
+                    form.role === value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted'
                   }`}
                 >
                   <input type="radio" name="role" value={value} checked={form.role === value} onChange={set('role')} className="sr-only" />
@@ -94,7 +94,7 @@ export default function AuthForm({ mode }) {
 
       <p className="mt-6 text-center text-sm text-muted">
         {isRegister ? '¿Ya tienes cuenta? ' : '¿Aún no tienes cuenta? '}
-        <Link href={isRegister ? '/login' : '/registro'} className="text-accent hover:underline">
+        <Link href={isRegister ? '/login' : '/registro'} className="font-semibold text-primary hover:underline">
           {isRegister ? 'Ingresa' : 'Regístrate'}
         </Link>
       </p>

@@ -13,17 +13,22 @@ import {
 
 const prices = z.record(z.string(), z.coerce.number().positive('El precio debe ser mayor a 0').max(10000));
 
+export const CATEGORIES = ['CONCIERTO', 'TEATRO', 'STANDUP', 'DANZA', 'CONFERENCIA', 'INFANTIL'];
+
 export const createEventSchema = z.object({
   title: z.string().trim().min(3, 'Título muy corto').max(120),
   description: z.string().trim().min(10, 'Describe un poco más el evento').max(4000),
-  venueName: z.string().trim().min(2).max(120),
-  venueTemplate: z.enum(['THEATER', 'AUDITORIUM']),
+  venueId: z.string().uuid('Elige un recinto'),
+  category: z.enum(CATEGORIES),
   startsAt: z.coerce.date().refine((d) => d > new Date(), 'La fecha debe ser futura'),
   imageUrl: z.string().url('URL inválida').optional().or(z.literal('')),
+  videoUrl: z.string().url('URL inválida').optional().or(z.literal('')),
+  durationMin: z.coerce.number().int().min(10).max(600).optional(),
+  minAge: z.coerce.number().int().min(0).max(21).optional(),
   prices,
 });
 
-export const updateEventSchema = createEventSchema.omit({ venueTemplate: true }).partial();
+export const updateEventSchema = createEventSchema.omit({ venueId: true }).partial();
 
 export const idParam = z.object({ id: z.string().uuid('ID inválido') });
 
@@ -40,11 +45,18 @@ export function listTemplates(_req, res) {
   });
 }
 
+export async function listVenues(_req, res) {
+  const venues = await prisma.venue.findMany({ orderBy: { name: 'asc' } });
+  res.json({
+    venues: venues.map((v) => ({ ...v, templateLabel: TEMPLATES[v.template].label, seatCount: TEMPLATES[v.template].build().length })),
+  });
+}
+
 export async function listPublished(_req, res) {
   const events = await prisma.event.findMany({
     where: { status: 'PUBLISHED', startsAt: { gte: new Date(Date.now() - 6 * 3600 * 1000) } },
     orderBy: { startsAt: 'asc' },
-    include: { zones: true },
+    include: { zones: true, venue: { select: { district: true } } },
   });
   const result = await Promise.all(
     events.map(async (e) => ({
@@ -52,7 +64,10 @@ export async function listPublished(_req, res) {
       title: e.title,
       slug: e.slug,
       imageUrl: e.imageUrl,
+      videoUrl: e.videoUrl,
+      category: e.category,
       venueName: e.venueName,
+      district: e.venue?.district ?? null,
       startsAt: e.startsAt,
       minPrice: Math.min(...e.zones.map((z) => toNumber(z.price))),
       availability: await seatAvailability(e.id),
@@ -64,7 +79,7 @@ export async function listPublished(_req, res) {
 export async function getBySlug(req, res) {
   const event = await prisma.event.findUnique({
     where: { slug: req.params.slug },
-    include: { zones: { orderBy: { price: 'desc' } }, organizer: { select: { name: true } } },
+    include: { zones: { orderBy: { price: 'desc' } }, organizer: { select: { name: true } }, venue: true },
   });
   const canSeeDraft = req.user && (req.user.role === 'ADMIN' || req.user.id === event?.organizerId);
   if (!event || (event.status !== 'PUBLISHED' && !canSeeDraft)) throw notFound('Evento no encontrado');
@@ -76,8 +91,18 @@ export async function getBySlug(req, res) {
       slug: event.slug,
       description: event.description,
       imageUrl: event.imageUrl,
+      videoUrl: event.videoUrl,
+      category: event.category,
+      durationMin: event.durationMin,
+      minAge: event.minAge,
       venueName: event.venueName,
       venueTemplate: event.venueTemplate,
+      venue: event.venue && {
+        name: event.venue.name,
+        district: event.venue.district,
+        address: event.venue.address,
+        description: event.venue.description,
+      },
       startsAt: event.startsAt,
       status: event.status,
       organizer: event.organizer.name,
@@ -117,6 +142,7 @@ export async function update(req, res) {
   const event = await getOwnedEvent(id, req.user);
   const { prices: newPrices, ...fields } = req.body;
   if (fields.imageUrl === '') fields.imageUrl = null;
+  if (fields.videoUrl === '') fields.videoUrl = null;
 
   await prisma.$transaction(async (tx) => {
     if (Object.keys(fields).length) await tx.event.update({ where: { id }, data: fields });

@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env, isProd } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/error.js';
-import { listTemplates } from './controllers/events.controller.js';
+import { listTemplates, listVenues } from './controllers/events.controller.js';
 import { myTickets } from './controllers/booking.controller.js';
 import { requireAuth } from './middlewares/auth.js';
 import adminRoutes from './routes/admin.routes.js';
@@ -29,6 +29,7 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok', time: new Date().
 
 app.use('/api/auth', authRoutes);
 app.get('/api/venue-templates', listTemplates);
+app.get('/api/venues', listVenues);
 app.use('/api/events', eventsRoutes);
 app.use('/api/orders', ordersRoutes);
 app.get('/api/me/tickets', requireAuth, myTickets);

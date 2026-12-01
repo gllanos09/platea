@@ -7,8 +7,8 @@ import CheckInBox from '@/components/panel/CheckInBox';
 import { api } from '@/lib/api';
 import { capitalize, dateLong, dateShort, money, time } from '@/lib/format';
 
-const AXIS = { stroke: '#a49cb2', fontSize: 12, tickLine: false, axisLine: false };
-const GRID = { stroke: '#2f2839', strokeDasharray: '0', vertical: false };
+const AXIS = { stroke: '#6b6377', fontSize: 12, tickLine: false, axisLine: false };
+const GRID = { stroke: '#e9e2d7', strokeDasharray: '0', vertical: false };
 
 export default function EventStats({ eventId }) {
   const [data, setData] = useState(null);
@@ -77,7 +77,7 @@ export default function EventStats({ eventId }) {
                 <XAxis dataKey="name" {...AXIS} />
                 <YAxis allowDecimals={false} {...AXIS} />
                 <Tooltip
-                  cursor={{ fill: '#ffffff08' }}
+                  cursor={{ fill: '#1a142308' }}
                   content={({ active, payload }) =>
                     active && payload?.length ? (
                       <TooltipBox>
@@ -109,15 +109,15 @@ export default function EventStats({ eventId }) {
                 <AreaChart data={timeline} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="fillAccent" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0" stopColor="#f5b544" stopOpacity={0.35} />
-                      <stop offset="1" stopColor="#f5b544" stopOpacity={0} />
+                      <stop offset="0" stopColor="#e0245e" stopOpacity={0.25} />
+                      <stop offset="1" stopColor="#e0245e" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid {...GRID} />
                   <XAxis dataKey="label" {...AXIS} minTickGap={24} />
                   <YAxis allowDecimals={false} {...AXIS} />
                   <Tooltip
-                    cursor={{ stroke: '#a49cb2', strokeWidth: 1 }}
+                    cursor={{ stroke: '#6b6377', strokeWidth: 1 }}
                     content={({ active, payload }) =>
                       active && payload?.length ? (
                         <TooltipBox>
@@ -128,7 +128,7 @@ export default function EventStats({ eventId }) {
                       ) : null
                     }
                   />
-                  <Area type="monotone" dataKey="tickets" stroke="#f5b544" strokeWidth={2} fill="url(#fillAccent)" activeDot={{ r: 5 }} />
+                  <Area type="monotone" dataKey="tickets" stroke="#e0245e" strokeWidth={2} fill="url(#fillAccent)" activeDot={{ r: 5 }} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -194,7 +194,7 @@ export default function EventStats({ eventId }) {
 
 function Kpi({ label, value, sub, highlight }) {
   return (
-    <div className={`card p-4 ${highlight ? 'border-accent/50' : ''}`}>
+    <div className={`card p-4 ${highlight ? 'border-primary/40' : ''}`}>
       <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
       <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
       <p className="text-xs text-muted">{sub}</p>

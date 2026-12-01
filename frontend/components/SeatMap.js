@@ -32,17 +32,17 @@ function SeatMap({ seats, zonesById, selectedId, onSelect }) {
     >
       <defs>
         <linearGradient id="stage" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#f5b544" stopOpacity="0.05" />
-          <stop offset="1" stopColor="#f5b544" stopOpacity="0.35" />
+          <stop offset="0" stopColor="#e0245e" stopOpacity="0.04" />
+          <stop offset="1" stopColor="#e0245e" stopOpacity="0.18" />
         </linearGradient>
       </defs>
-      <rect x={stage.x} y={stage.y} width={stage.w} height={stage.h} rx={0.4} fill="url(#stage)" stroke="#f5b544" strokeOpacity="0.5" strokeWidth={0.04} />
-      <text x={stage.x + stage.w / 2} y={stage.y + stage.h / 2 + 0.2} textAnchor="middle" fontSize={0.55} fill="#f5b544" letterSpacing={0.2}>
+      <rect x={stage.x} y={stage.y} width={stage.w} height={stage.h} rx={0.4} fill="url(#stage)" stroke="#e0245e" strokeOpacity="0.45" strokeWidth={0.04} />
+      <text x={stage.x + stage.w / 2} y={stage.y + stage.h / 2 + 0.2} textAnchor="middle" fontSize={0.55} fill="#be1a4d" fontWeight="600" letterSpacing={0.2}>
         ESCENARIO
       </text>
 
       {rows.map((s) => (
-        <text key={s.row} x={s.x - 0.55} y={s.z + 0.14} textAnchor="end" fontSize={0.36} fill="#a49cb2">
+        <text key={s.row} x={s.x - 0.55} y={s.z + 0.14} textAnchor="end" fontSize={0.36} fill="#6b6377">
           {s.row}
         </text>
       ))}
@@ -51,7 +51,7 @@ function SeatMap({ seats, zonesById, selectedId, onSelect }) {
         const zone = zonesById[s.zoneId];
         const selected = s.id === selectedId;
         const taken = !s.mine && s.status !== 'AVAILABLE';
-        const fill = s.mine ? '#f5b544' : taken ? (s.status === 'SOLD' ? '#3a3344' : '#8a7340') : zone?.color;
+        const fill = s.mine ? '#f5a524' : taken ? (s.status === 'SOLD' ? '#cfc8d6' : '#e5cf9a') : zone?.color;
         return (
           <circle
             key={s.id}
@@ -59,8 +59,8 @@ function SeatMap({ seats, zonesById, selectedId, onSelect }) {
             cy={s.z}
             r={selected ? 0.3 : 0.22}
             fill={fill}
-            opacity={taken ? 0.75 : 1}
-            stroke={selected ? '#ffffff' : s.mine ? '#ffcd6b' : 'none'}
+            opacity={taken ? 0.9 : 1}
+            stroke={selected ? '#1a1423' : s.mine ? '#92400e' : 'none'}
             strokeWidth={selected ? 0.09 : 0.05}
             className="cursor-pointer transition-[r] duration-150 hover:opacity-80"
             onClick={() => onSelect(s.id)}

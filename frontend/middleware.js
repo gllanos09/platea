@@ -10,6 +10,7 @@ const RULES = [
   { prefix: '/panel', roles: ['ORGANIZER', 'ADMIN'] },
   { prefix: '/mis-entradas', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
   { prefix: '/checkout', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
+  { prefix: '/cuenta', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
 ];
 const GUEST_ONLY = ['/login', '/registro'];
 
@@ -50,5 +51,5 @@ export async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/panel/:path*', '/mis-entradas/:path*', '/checkout/:path*', '/eventos/:slug/butacas', '/login', '/registro'],
+  matcher: ['/cuenta/:path*', '/admin/:path*', '/panel/:path*', '/mis-entradas/:path*', '/checkout/:path*', '/eventos/:slug/butacas', '/login', '/registro'],
 };

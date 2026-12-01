@@ -26,7 +26,7 @@ export default async function MyTicketsPage() {
             <section key={o.id}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <Link href={`/eventos/${o.event.slug}`} className="font-display text-2xl font-semibold hover:text-accent">
+                  <Link href={`/eventos/${o.event.slug}`} className="font-display text-2xl font-semibold hover:text-primary">
                     {o.event.title}
                   </Link>
                   <p className="text-sm text-muted">

@@ -126,34 +126,34 @@ export default function SeatPicker({ event }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_400px]">
         {/* Vista 3D */}
-        <section className="card relative h-[46vh] overflow-hidden lg:h-[calc(100dvh-12rem)]" aria-label="Vista 3D de la sala">
+        <section className="relative h-[46vh] overflow-hidden rounded-2xl bg-night shadow-[0_24px_48px_-24px_rgb(26_20_35/0.6)] lg:h-[calc(100dvh-12rem)]" aria-label="Vista 3D de la sala">
           <SeatView3D seats={seats} zones={event.zones} selected={selected} mode={mode} template={event.venueTemplate} />
           <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-black/60 p-1 text-xs backdrop-blur">
             <button
               onClick={() => setMode('seat')}
               disabled={!selected}
-              className={`rounded-full px-3 py-1.5 transition disabled:opacity-40 ${mode === 'seat' ? 'bg-accent text-black' : 'text-muted'}`}
+              className={`rounded-full px-3 py-1.5 transition disabled:opacity-40 ${mode === 'seat' ? 'bg-white text-night' : 'text-white/70'}`}
             >
               Desde la butaca
             </button>
             <button
               onClick={() => setMode('overview')}
-              className={`rounded-full px-3 py-1.5 transition ${mode === 'overview' ? 'bg-accent text-black' : 'text-muted'}`}
+              className={`rounded-full px-3 py-1.5 transition ${mode === 'overview' ? 'bg-white text-night' : 'text-white/70'}`}
             >
               Vista general
             </button>
           </div>
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/60 px-4 py-2.5 text-sm backdrop-blur">
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur">
             {selected ? (
               <>
                 <span className="font-semibold">
                   Fila {selected.row} · Butaca {selected.number}
                 </span>
-                <span className="text-muted"> — {describeView(selected)}</span>
-                {mode === 'seat' && <span className="hidden text-muted sm:inline"> · Arrastra para mirar alrededor</span>}
+                <span className="text-white/70"> — {describeView(selected)}</span>
+                {mode === 'seat' && <span className="hidden text-white/60 sm:inline"> · Arrastra para mirar alrededor</span>}
               </>
             ) : (
-              <span className="text-muted">Toca una butaca en el mapa para ver el escenario desde ahí.</span>
+              <span className="text-white/80">Toca una butaca en el mapa para ver el escenario desde ahí.</span>
             )}
           </div>
         </section>
@@ -227,7 +227,7 @@ export default function SeatPicker({ event }) {
         <div
           role="status"
           className={`fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium shadow-lg ${
-            toast.tone === 'error' ? 'bg-danger text-white' : toast.tone === 'success' ? 'bg-success text-black' : 'bg-surface-2'
+            toast.tone === 'error' ? 'bg-danger text-white' : toast.tone === 'success' ? 'bg-success text-white' : 'bg-foreground text-white'
           }`}
         >
           {toast.text}
@@ -240,9 +240,9 @@ export default function SeatPicker({ event }) {
 function Legend({ zones }) {
   const items = [
     ...zones.map((z) => [z.color, `${z.name} ${money(z.price)}`]),
-    ['#f5b544', 'Tus butacas'],
-    ['#8a7340', 'Reservada'],
-    ['#3a3344', 'Vendida'],
+    ['#f5a524', 'Tus butacas'],
+    ['#e5cf9a', 'Reservada'],
+    ['#cfc8d6', 'Vendida'],
   ];
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
