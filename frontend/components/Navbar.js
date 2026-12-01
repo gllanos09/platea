@@ -103,8 +103,8 @@ function NavbarInner() {
             <MapPin className="size-4 text-primary" /> Lima
           </span>
           {user && (
-            <Link href="/mis-entradas" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-surface-2 sm:flex">
-              <Ticket className="size-4" /> Mis entradas
+            <Link href="/mis-entradas" aria-label="Mis entradas" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-surface-2">
+              <Ticket className="size-4" /> <span className="hidden sm:inline">Mis entradas</span>
             </Link>
           )}
 
@@ -142,9 +142,6 @@ function NavbarInner() {
                       </div>
                     </div>
                     <div className="mt-1 space-y-0.5">
-                      <MenuLink href="/mis-entradas" Icon={Ticket}>
-                        Mis entradas
-                      </MenuLink>
                       {isOrganizer && (
                         <MenuLink href="/panel" Icon={LayoutDashboard}>
                           Panel del organizador

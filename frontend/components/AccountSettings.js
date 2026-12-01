@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Reveal } from '@/components/motion';
@@ -57,12 +56,6 @@ export default function AccountSettings() {
     }
   }
 
-  async function logout() {
-    await api('/auth/logout', { method: 'POST' });
-    router.push('/');
-    router.refresh();
-  }
-
   if (!user) return <p className="p-10 text-center text-muted">Cargando…</p>;
 
   return (
@@ -117,27 +110,6 @@ export default function AccountSettings() {
           </form>
         </Reveal>
 
-        <Reveal delay={0.15}>
-          <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
-            <div>
-              <h2 className="text-lg font-semibold">Accesos rápidos</h2>
-              <p className="text-sm text-muted">Tus entradas{user.role !== 'BUYER' ? ' y tu panel' : ''}.</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/mis-entradas" className="btn-ghost">
-                Mis entradas
-              </Link>
-              {user.role !== 'BUYER' && (
-                <Link href="/panel" className="btn-ghost">
-                  Panel
-                </Link>
-              )}
-              <button onClick={logout} className="btn-ghost !text-danger">
-                Cerrar sesión
-              </button>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </div>
   );
