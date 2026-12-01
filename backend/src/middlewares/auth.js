@@ -35,16 +35,33 @@ function readToken(req) {
   return null;
 }
 
+function decode(token) {
+  const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
+  return { id: payload.sub, role: payload.role, name: payload.name };
+}
+
 export function requireAuth(req, _res, next) {
   const token = readToken(req);
   if (!token) return next(unauthorized());
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
-    req.user = { id: payload.sub, role: payload.role, name: payload.name };
+    req.user = decode(token);
     next();
   } catch {
     next(unauthorized('Sesión inválida o expirada'));
   }
+}
+
+// Si hay sesión válida la adjunta, pero no la exige (rutas públicas que personalizan la respuesta).
+export function optionalAuth(req, _res, next) {
+  const token = readToken(req);
+  if (token) {
+    try {
+      req.user = decode(token);
+    } catch {
+      /* sesión inválida: se trata como invitado */
+    }
+  }
+  next();
 }
 
 export function requireRole(...roles) {

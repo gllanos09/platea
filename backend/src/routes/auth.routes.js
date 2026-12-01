@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import * as ctrl from '../controllers/auth.controller.js';
 import { requireAuth } from '../middlewares/auth.js';
-import { authLimiter } from '../middlewares/rateLimit.js';
+import { loginLimiter, registerLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 
 const router = Router();
 
-router.post('/register', authLimiter, validate(ctrl.registerSchema), ctrl.register);
-router.post('/login', authLimiter, validate(ctrl.loginSchema), ctrl.login);
+router.post('/register', registerLimiter, validate(ctrl.registerSchema), ctrl.register);
+router.post('/login', loginLimiter, validate(ctrl.loginSchema), ctrl.login);
 router.post('/logout', ctrl.logout);
 router.get('/me', requireAuth, ctrl.me);
 

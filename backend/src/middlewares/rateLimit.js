@@ -1,11 +1,23 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 const message = { error: 'Demasiadas solicitudes, intenta en un momento' };
+const FIFTEEN_MIN = 15 * 60 * 1000;
 
-// Login/registro: frena ataques de fuerza bruta.
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
+// Login: frena ataques de fuerza bruta. Solo cuenta intentos FALLIDOS, porque en un aula
+// (o una oficina) muchas personas comparten la misma IP pública y deben poder entrar todas.
+export const loginLimiter = rateLimit({
+  windowMs: FIFTEEN_MIN,
+  limit: 30,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message,
+});
+
+// Registro: evita creación masiva de cuentas, con margen para un salón completo detrás de una IP.
+export const registerLimiter = rateLimit({
+  windowMs: FIFTEEN_MIN,
+  limit: 120,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message,
