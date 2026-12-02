@@ -3,12 +3,14 @@ import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 const message = { error: 'Demasiadas solicitudes, intenta en un momento' };
 const FIFTEEN_MIN = 15 * 60 * 1000;
 
-// Login: frena ataques de fuerza bruta. Solo cuenta intentos FALLIDOS, porque en un aula
-// (o una oficina) muchas personas comparten la misma IP pública y deben poder entrar todas.
+// Login: frena ataques de fuerza bruta. Solo cuenta intentos FALLIDOS y por IP + correo, porque en un
+// aula muchas personas comparten la misma IP pública (y en producción las peticiones llegan a través
+// del proxy de Vercel): así los errores de una persona no bloquean a las demás.
 export const loginLimiter = rateLimit({
   windowMs: FIFTEEN_MIN,
-  limit: 30,
+  limit: 10,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? '').trim().toLowerCase()}`,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message,

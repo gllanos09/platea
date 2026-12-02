@@ -1,0 +1,24 @@
+# Blueprint de Render para la API de Platea (Express + Prisma).
+# Render → New → Blueprint → elegir este repositorio. Las variables con sync: false se piden al crear.
+services:
+  - type: web
+    name: platea-api
+    runtime: node
+    plan: free
+    region: virginia # misma región que Supabase (aws us-east-1) para menor latencia
+    rootDir: backend
+    buildCommand: npm ci && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Supabase pooler (puerto 6543, ?pgbouncer=true)
+        sync: false
+      - key: DIRECT_URL # Supabase session pooler (puerto 5432), para migraciones
+        sync: false
+      - key: JWT_SECRET # el mismo valor que en Vercel
+        sync: false
+      - key: FRONTEND_URL # URL de Vercel, p. ej. https://platea.vercel.app
+        sync: false
