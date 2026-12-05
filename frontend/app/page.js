@@ -107,9 +107,9 @@ export default async function HomePage() {
         <section className="mt-12">
           <h2 className="section-title">Recintos</h2>
           <p className="mt-1 text-muted">Los escenarios más importantes de Lima, modelados en 3D.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {venues.map((v) => (
-              <div key={v.id} className="card flex items-center gap-4 p-4">
+              <div key={v.id} className="card flex min-w-0 items-center gap-4 p-4">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                   <MapPin className="size-5" />
                 </span>

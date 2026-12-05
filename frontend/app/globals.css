@@ -40,6 +40,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Red de seguridad: nada puede ensanchar la página en el celular (clip no rompe position: sticky). */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

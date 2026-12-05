@@ -219,7 +219,7 @@ function NavbarInner() {
       )}
 
       {!focusMode && (
-        <nav className="border-t border-border/70" aria-label="Categorías">
+        <nav className="hidden border-t border-border/70 md:block" aria-label="Categorías">
           <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4">
             <CatLink href="/eventos" active={pathname === '/eventos' && !activeCat}>
               Todos los eventos
