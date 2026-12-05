@@ -94,7 +94,7 @@ async function main() {
       durationMin: 110,
       minAge: 6,
       imageUrl: img('1465847899084-d164df4dedc6'),
-      videoUrl: video(11942),
+      videoUrl: video(45568),
       prices: { VIP: 180, PLATEA: 120, MEZZANINE: 70 },
       description:
         'Una noche de grandes clásicos del cine y la música latinoamericana interpretados por una orquesta de 60 músicos.\n\nEl programa recorre bandas sonoras icónicas, valses peruanos en versión sinfónica y un cierre con Piazzolla. Elige tu butaca viendo el escenario en 3D: desde la mezzanine se aprecia toda la orquesta; desde la platea VIP, cada detalle de los solistas.',
