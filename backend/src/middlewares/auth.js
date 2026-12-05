@@ -71,3 +71,11 @@ export function requireRole(...roles) {
     next();
   };
 }
+
+// Comprar es solo para compradores: organizadores y admins usan cuentas de gestión
+// (así un organizador no puede acaparar butacas de su propio evento).
+export function requireBuyer(req, _res, next) {
+  if (!req.user) return next(unauthorized());
+  if (req.user.role !== 'BUYER') return next(forbidden('Solo las cuentas de comprador pueden reservar y comprar entradas'));
+  next();
+}

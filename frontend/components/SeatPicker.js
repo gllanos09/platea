@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Timer, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, Info, Timer, X, ZoomIn, ZoomOut } from 'lucide-react';
 import Countdown from '@/components/Countdown';
 import PurchaseSteps from '@/components/PurchaseSteps';
 import SeatMap, { SeatMark } from '@/components/SeatMap';
@@ -28,7 +28,10 @@ function describeView(seat) {
   return `A ${distance.toFixed(1)} m del escenario · ${side}${height}`;
 }
 
-export default function SeatPicker({ event }) {
+const ROLE_NAME = { ORGANIZER: 'organizador', ADMIN: 'administrador' };
+
+export default function SeatPicker({ event, viewerRole = 'BUYER' }) {
+  const canBuy = viewerRole === 'BUYER';
   const router = useRouter();
   const [seats, setSeats] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -146,6 +149,16 @@ export default function SeatPicker({ event }) {
         <Legend zones={event.zones} />
       </div>
 
+      {!canBuy && (
+        <p className="mt-4 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            Estás con una cuenta de <b>{ROLE_NAME[viewerRole] ?? 'gestión'}</b>: puedes recorrer la sala y ver cada butaca en 3D, pero solo las cuentas de comprador pueden
+            reservar y pagar.
+          </span>
+        </p>
+      )}
+
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_400px]">
         {/* Vista 3D */}
         <section className="relative h-[46vh] overflow-hidden rounded-2xl bg-night shadow-[0_24px_48px_-24px_rgb(26_20_35/0.6)] lg:h-[calc(100dvh-12rem)]" aria-label="Vista 3D de la sala">
@@ -215,6 +228,8 @@ export default function SeatPicker({ event }) {
                 <button className="btn-ghost shrink-0" disabled={busy} onClick={() => release(selected.id)}>
                   Soltar
                 </button>
+              ) : selFree && !canBuy ? (
+                <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1.5 text-xs text-muted">Solo vista previa</span>
               ) : selFree ? (
                 <button className="btn-primary shrink-0" disabled={busy || mine.length >= 6} onClick={reserve}>
                   Reservar

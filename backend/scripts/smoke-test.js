@@ -47,6 +47,7 @@ const sold = map.seats.find((s) => s.status === 'SOLD');
 const [s1, s2] = free.filter((s) => s.row === 'F');
 
 check('Mapa de butacas', map.seats.length, 342);
+check('Organizador no puede reservar', (await org(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [s1.id] } })).status, 403);
 check('Hold sin sesión', (await anon(`/events/${eventId}/holds`, { method: 'POST', body: JSON.stringify({ seatIds: [s1.id] }) })).status, 401);
 
 let r = await buyer(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [s1.id, s2.id] } });

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as booking from '../controllers/booking.controller.js';
 import * as ctrl from '../controllers/events.controller.js';
-import { optionalAuth, requireAuth, requireRole } from '../middlewares/auth.js';
+import { optionalAuth, requireAuth, requireBuyer, requireRole } from '../middlewares/auth.js';
 import { holdLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 
@@ -22,7 +22,7 @@ router.post('/:id/unpublish', ...organizer, withId, ctrl.unpublish);
 router.delete('/:id', ...organizer, withId, ctrl.remove);
 
 // Reservas (cualquier usuario autenticado puede comprar)
-router.post('/:id/holds', requireAuth, holdLimiter, withId, validate(booking.holdSchema), booking.hold);
-router.delete('/:id/holds', requireAuth, withId, validate(booking.releaseSchema), booking.release);
+router.post('/:id/holds', requireAuth, requireBuyer, holdLimiter, withId, validate(booking.holdSchema), booking.hold);
+router.delete('/:id/holds', requireAuth, requireBuyer, withId, validate(booking.releaseSchema), booking.release);
 
 export default router;
