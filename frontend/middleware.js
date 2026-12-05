@@ -14,6 +14,8 @@ const RULES = [
   { prefix: '/cuenta', roles: ['BUYER', 'ORGANIZER', 'ADMIN', 'STAFF'] },
 ];
 const GUEST_ONLY = ['/login', '/registro'];
+// El personal de puerta solo valida entradas: fuera de esto, todo lo devuelve a /validar.
+const STAFF_ONLY = ['/validar', '/cuenta'];
 
 async function readUser(req) {
   const token = req.cookies.get(COOKIE_NAME)?.value;
@@ -31,9 +33,13 @@ async function readUser(req) {
 export async function middleware(req) {
   const { pathname, search } = req.nextUrl;
   const user = await readUser(req);
+  const staff = user?.role === 'STAFF';
 
   if (GUEST_ONLY.some((p) => pathname.startsWith(p))) {
-    return user ? NextResponse.redirect(new URL('/', req.url)) : NextResponse.next();
+    return user ? NextResponse.redirect(new URL(staff ? '/validar' : '/', req.url)) : NextResponse.next();
+  }
+  if (staff && !STAFF_ONLY.some((p) => pathname.startsWith(p))) {
+    return NextResponse.redirect(new URL('/validar', req.url));
   }
 
   const isSeatPicker = /^\/eventos\/[^/]+\/butacas/.test(pathname);
@@ -52,5 +58,6 @@ export async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/validar/:path*', '/cuenta/:path*', '/admin/:path*', '/panel/:path*', '/mis-entradas/:path*', '/checkout/:path*', '/eventos/:slug/butacas', '/login', '/registro'],
+  // Todas las páginas (para encerrar al personal de puerta en /validar), sin archivos estáticos ni /api.
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

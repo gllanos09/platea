@@ -86,15 +86,17 @@ function NavbarInner() {
   }
 
   const isOrganizer = user?.role === 'ORGANIZER' || user?.role === 'ADMIN';
+  // El personal de puerta solo valida: sin búsqueda, categorías ni cartelera.
+  const staff = user?.role === 'STAFF';
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-lg">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4">
-        <Link href="/" aria-label="Platea, inicio">
+        <Link href={staff ? '/validar' : '/'} aria-label="Platea, inicio">
           <Logo />
         </Link>
 
-        <form onSubmit={search} className="relative mx-auto hidden max-w-xl flex-1 md:block" role="search">
+        <form onSubmit={search} className={`relative mx-auto hidden max-w-xl flex-1 md:block ${staff ? 'md:invisible' : ''}`} role="search" aria-hidden={staff || undefined}>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -114,11 +116,11 @@ function NavbarInner() {
             aria-expanded={searchOpen}
             aria-controls="mobile-search"
             aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar eventos'}
-            className="grid size-11 place-items-center rounded-full transition-colors duration-150 hover:bg-surface-2 md:hidden"
+            className={`size-11 place-items-center rounded-full transition-colors duration-150 hover:bg-surface-2 md:hidden ${staff ? 'hidden' : 'grid'}`}
           >
             {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
           </button>
-          <span className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted lg:flex">
+          <span className={`hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted ${staff ? '' : 'lg:flex'}`}>
             <MapPin className="size-4 text-primary" /> Lima
           </span>
           {/* Acceso directo según el rol: el comprador ve sus entradas; el personal, la puerta. */}
@@ -229,7 +231,7 @@ function NavbarInner() {
         </form>
       )}
 
-      {!focusMode && (
+      {!focusMode && !staff && (
         <nav className="hidden border-t border-border/70 md:block" aria-label="Categorías">
           <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4">
             <CatLink href="/eventos" active={pathname === '/eventos' && !activeCat}>
