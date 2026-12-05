@@ -51,6 +51,13 @@ function NavbarInner() {
     };
   }, [pathname]);
 
+  // El perfil avisa cuando cambia el nombre para que el avatar del menú se actualice al instante.
+  useEffect(() => {
+    const onUserUpdated = (e) => setUser(e.detail);
+    window.addEventListener('platea:user-updated', onUserUpdated);
+    return () => window.removeEventListener('platea:user-updated', onUserUpdated);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onClick = (e) => !menuRef.current?.contains(e.target) && setOpen(false);
