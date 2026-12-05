@@ -13,8 +13,8 @@ const img = (id) => `https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=fo
 const video = (id) => `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`;
 const at = (iso) => new Date(`${iso}-05:00`); // hora de Lima
 
-const DEMO = '\n\nEvento de demostración académica: Platea no vende entradas reales para este espectáculo.';
-const OFICIAL = (where) => `${DEMO} La venta oficial es en ${where}.`;
+// Las descripciones no llevan avisos visibles: que no es venta real queda dicho en el README y en este archivo.
+const CARTELERA_ORGANIZER = 'Platea Eventos';
 
 const VENUES = [
   {
@@ -70,7 +70,7 @@ const EVENTS = [
     imageUrl: 'https://mmo.aiircdn.com/766/6b09b565b2c312cf64c.jpg', // OIGO
     videoUrl: video(45568),
     prices: { VIP: 400, PLATEA: 180, MEZZANINE: 46 },
-    description: 'La agrupación de cumbia más querida del Perú vuelve a Lima con la gira "El Secreto": nueve fechas que se agotaron en horas.' + OFICIAL('Teleticket'),
+    description: 'La agrupación de cumbia más querida del Perú vuelve a Lima con la gira "El Secreto": nueve fechas que se agotaron en horas.',
     trending: true,
   },
   {
@@ -83,7 +83,7 @@ const EVENTS = [
     imageUrl: 'https://www.infobae.com/resizer/v2/JG6K5QS5KZHRXDQPVHXLYFBUIM.jpg?auth=14296da9b90cd27974b0435182b76f2b583725dc83cc813006ab420a8899e381&smart=true&width=1200&height=630&quality=85', // Infobae
     videoUrl: video(45568),
     prices: { VIP: 400, PLATEA: 180, MEZZANINE: 46 },
-    description: 'Otra noche de "El Secreto" en el Anfiteatro del Parque de la Exposición.' + OFICIAL('Teleticket'),
+    description: 'Otra noche de "El Secreto" en el Anfiteatro del Parque de la Exposición.',
   },
   {
     title: 'Karol G · Viajando por el mundo Tropitour',
@@ -95,7 +95,7 @@ const EVENTS = [
     imageUrl: TT('ven069v2_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 520, OCCIDENTE: 380, ORIENTE: 330, SUR: 190 },
-    description: 'La Bichota regresa a Lima con su gira mundial. Mira desde el 3D cómo se ve el escenario desde el campo o desde las tribunas.' + OFICIAL('Teleticket'),
+    description: 'La Bichota regresa a Lima con su gira mundial. Mira desde el 3D cómo se ve el escenario desde el campo o desde las tribunas.',
     trending: true,
   },
   {
@@ -108,7 +108,7 @@ const EVENTS = [
     imageUrl: TT('csi055_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 450, OCCIDENTE: 320, ORIENTE: 280, SUR: 160 },
-    description: 'El Rey del reguetón presenta su gira de despedida en el Estadio Nacional.' + OFICIAL('Teleticket'),
+    description: 'El Rey del reguetón presenta su gira de despedida en el Estadio Nacional.',
     trending: true,
   },
   {
@@ -121,7 +121,7 @@ const EVENTS = [
     imageUrl: TT('csi047_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 480, OCCIDENTE: 350, ORIENTE: 300, SUR: 180 },
-    description: 'Una noche de metal pesado con dos leyendas del género en un mismo escenario.' + OFICIAL('Teleticket'),
+    description: 'Una noche de metal pesado con dos leyendas del género en un mismo escenario.',
     trending: true,
   },
   {
@@ -134,7 +134,7 @@ const EVENTS = [
     imageUrl: TT('hys013_rs.jpg'),
     videoUrl: video(45568),
     prices: { CAMPO: 160, OCCIDENTE: 120, ORIENTE: 90, SUR: 42 },
-    description: 'Medio siglo de salsa celebrado con sus grandes éxitos y una orquesta completa.' + OFICIAL('Teleticket'),
+    description: 'Medio siglo de salsa celebrado con sus grandes éxitos y una orquesta completa.',
   },
   {
     title: 'Hohoho Sinfónico',
@@ -146,7 +146,7 @@ const EVENTS = [
     imageUrl: 'https://diariocorreo.pe/resizer/v2/USGIZENNBVERFLMEVIHMOHK2QA.JPG?auth=e07b9d37ba74c1954a4deba0512b2a38c18a005f760e1e40e86ac4f1a4b68714&width=980&height=528&quality=75&smart=true', // Diario Correo
     videoUrl: video(45568),
     prices: { VIP: 120, PLATEA: 85, MEZZANINE: 45 },
-    description: 'Villancicos y bandas sonoras navideñas en versión sinfónica, para ir en familia.' + OFICIAL('Joinnus'),
+    description: 'Villancicos y bandas sonoras navideñas en versión sinfónica, para ir en familia.',
     trending: true,
   },
   {
@@ -159,7 +159,7 @@ const EVENTS = [
     imageUrl: img('1547153760-18fc86324498'),
     videoUrl: video(20965),
     prices: { VIP: 150, PLATEA: 95, MEZZANINE: 50 },
-    description: 'El ballet navideño de Tchaikovsky: Clara, el Rey Ratón y el viaje al Reino de los Dulces.' + DEMO,
+    description: 'El ballet navideño de Tchaikovsky: Clara, el Rey Ratón y el viaje al Reino de los Dulces.',
   },
   {
     title: 'Clásico: Alianza Lima vs. Universitario',
@@ -170,7 +170,7 @@ const EVENTS = [
     minAge: 0,
     imageUrl: img('1522778119026-d647f0596c20'),
     prices: { OCCIDENTE: 220, ORIENTE: 120, NORTE: 60, SUR: 50 },
-    description: 'El partido más esperado del fútbol peruano. Elige tu tribuna y mira la cancha desde tu asiento.' + DEMO + ' La programación oficial de la Liga 1 2027 aún no se publica.',
+    description: 'El partido más esperado del fútbol peruano. Elige tu tribuna y mira la cancha desde tu asiento.',
     trending: true,
   },
   {
@@ -182,7 +182,7 @@ const EVENTS = [
     minAge: 0,
     imageUrl: img('1489944440615-453fc2b6a9a9'),
     prices: { OCCIDENTE: 180, ORIENTE: 100, NORTE: 45, SUR: 40 },
-    description: 'Duelo de grandes en el Monumental.' + DEMO + ' La programación oficial de la Liga 1 2027 aún no se publica.',
+    description: 'Duelo de grandes en el Monumental.',
   },
   {
     title: 'Sporting Cristal vs. Alianza Lima',
@@ -193,7 +193,7 @@ const EVENTS = [
     minAge: 0,
     imageUrl: img('1431324155629-1a6deb1dec8d'),
     prices: { OCCIDENTE: 160, ORIENTE: 90, NORTE: 40, SUR: 40 },
-    description: 'Partido nocturno en el Estadio Nacional.' + DEMO + ' La programación oficial de la Liga 1 2027 aún no se publica.',
+    description: 'Partido nocturno en el Estadio Nacional.',
   },
   {
     title: 'Perú vs. Chile · Amistoso internacional',
@@ -204,7 +204,7 @@ const EVENTS = [
     minAge: 0,
     imageUrl: img('1517927033932-b3d18e61fb3a'),
     prices: { OCCIDENTE: 250, ORIENTE: 150, NORTE: 70, SUR: 70 },
-    description: 'El Clásico del Pacífico. Partido ficticio de ejemplo para la demo de estadios.' + DEMO,
+    description: 'El Clásico del Pacífico bajo las luces del Estadio Nacional. Elige tu tribuna y mira la cancha desde tu asiento.',
   },
 ];
 
@@ -212,8 +212,8 @@ async function main() {
   const password = await bcrypt.hash(`demo-${Date.now()}`, 10); // cuenta sin acceso: solo agrupa la cartelera
   const org = await prisma.user.upsert({
     where: { email: 'cartelera@platea.dev' },
-    update: {},
-    create: { name: 'Cartelera Platea (demo)', email: 'cartelera@platea.dev', passwordHash: password, role: 'ORGANIZER' },
+    update: { name: CARTELERA_ORGANIZER },
+    create: { name: CARTELERA_ORGANIZER, email: 'cartelera@platea.dev', passwordHash: password, role: 'ORGANIZER' },
   });
 
 

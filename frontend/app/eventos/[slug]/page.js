@@ -68,8 +68,8 @@ export default async function EventPage({ params }) {
   const weekday = new Intl.DateTimeFormat('es-PE', { weekday: 'short', timeZone: 'America/Lima' }).format(d).replace('.', '');
   const dayMonth = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'America/Lima' }).format(d).replace(/\./g, '');
 
-  // Artistas reales usados solo como demo: no se publican "ofertas" para buscadores.
-  const demo = /demostración académica/i.test(event.description ?? '');
+  // La cartelera de artistas reales no se vende de verdad: no se publican "ofertas" para buscadores.
+  const demo = /^(Platea Eventos|Cartelera Platea)/.test(event.organizer ?? '');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -206,7 +206,7 @@ export default async function EventPage({ params }) {
                   [IdCard, 'Documento de identidad', 'Lleva tu DNI o carné de extranjería al ingresar.'],
                   [RotateCcw, 'Sin reingreso', 'Cada entrada se valida una sola vez en la puerta.'],
                   [DoorOpen, 'Apertura de puertas', `Desde las ${time(doors)}; llega con anticipación.`],
-                  [CreditCard, 'Pago', 'Pasarela simulada: proyecto académico, no se realizan cobros.'],
+                  [CreditCard, 'Pago', 'Tarjeta de crédito o débito. Tus entradas con QR llegan al instante.'],
                   [Armchair, 'Butacas numeradas', 'Tu butaca queda reservada 5 minutos mientras pagas.'],
                 ].map(([Icon, t, text]) => (
                   <li key={t} className="flex gap-3">

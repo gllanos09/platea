@@ -11,7 +11,7 @@ export default function Footer() {
           {[
             [Ticket, 'Entradas digitales', 'Tu QR llega al instante, sin imprimir.'],
             [ShieldCheck, 'Butaca garantizada', 'Reserva de 5 min: nadie más puede tomarla.'],
-            [Lock, 'Pago protegido', 'Pasarela simulada en este proyecto académico.'],
+            [Lock, 'Pago protegido', 'Validamos tu tarjeta y solo guardamos sus 4 últimos dígitos.'],
           ].map(([Icon, t, d]) => (
             <div key={t} className="flex items-center gap-3">
               <span className="grid size-11 place-items-center rounded-xl bg-white/10">
@@ -54,8 +54,8 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:justify-between">
-          <p>© 2026 Platea · Proyecto académico de Desarrollo de Aplicaciones Web Avanzado (Tecsup).</p>
-          <p>Demo académica: no se venden entradas reales · distribución de butacas referencial · pagos simulados.</p>
+          <p>© 2026 Platea. Todos los derechos reservados.</p>
+          <p>Hecho en Lima, Perú.</p>
         </div>
       </div>
     </footer>
