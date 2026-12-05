@@ -1,3 +1,4 @@
+import AdminCreateUser from '@/components/panel/AdminCreateUser';
 import RoleSelect from '@/components/panel/RoleSelect';
 import { dateShort, money } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
@@ -33,7 +34,11 @@ export default async function AdminPage() {
         </div>
       )}
 
-      <div className="card mt-6 overflow-x-auto">
+      <div className="mt-8">
+        <AdminCreateUser organizers={users.filter((u) => u.role === 'ORGANIZER').map(({ id, name }) => ({ id, name }))} />
+      </div>
+
+      <div className="card mt-4 overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="text-muted">
             <tr className="border-b border-border">
@@ -55,6 +60,7 @@ export default async function AdminPage() {
                 <td className="px-4 py-3 text-muted">{dateShort(u.createdAt)}</td>
                 <td className="px-4 py-3">
                   <RoleSelect userId={u.id} role={u.role} disabled={u.id === me?.user?.id} />
+                  {u.role === 'STAFF' && u.organizer && <p className="mt-0.5 text-xs text-muted">de {u.organizer.name}</p>}
                 </td>
               </tr>
             ))}

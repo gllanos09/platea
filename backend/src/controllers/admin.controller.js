@@ -1,9 +1,36 @@
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
-import { badRequest } from '../lib/httpError.js';
+import { badRequest, conflict } from '../lib/httpError.js';
 import { toNumber } from '../services/events.service.js';
 
 export const roleSchema = z.object({ role: z.enum(['ADMIN', 'ORGANIZER', 'BUYER']) });
+
+// Alta manual: el admin crea la cuenta con su rol, sin que la persona tenga que registrarse primero.
+export const createUserSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Nombre muy corto').max(80),
+    email: z.string().trim().toLowerCase().email('Correo inválido'),
+    password: z.string().min(8, 'Mínimo 8 caracteres').max(72),
+    role: z.enum(['ADMIN', 'ORGANIZER', 'BUYER', 'STAFF']),
+    organizerId: z.string().uuid().optional().nullable(),
+  })
+  .refine((d) => d.role !== 'STAFF' || d.organizerId, { message: 'Elige el organizador para el que trabaja', path: ['organizerId'] });
+
+export async function createUser(req, res) {
+  const { name, email, password, role, organizerId } = req.body;
+  if (await prisma.user.findUnique({ where: { email } })) throw conflict('Ya existe una cuenta con ese correo');
+  if (role === 'STAFF') {
+    const org = await prisma.user.findUnique({ where: { id: organizerId }, select: { role: true } });
+    if (org?.role !== 'ORGANIZER') throw badRequest('El personal de puerta debe pertenecer a un organizador');
+  }
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await prisma.user.create({
+    data: { name, email, passwordHash, role, organizerId: role === 'STAFF' ? organizerId : null },
+    select: { id: true, name: true, email: true, role: true, createdAt: true },
+  });
+  res.status(201).json({ user });
+}
 
 export async function listUsers(_req, res) {
   const users = await prisma.user.findMany({
@@ -14,6 +41,7 @@ export async function listUsers(_req, res) {
       email: true,
       role: true,
       createdAt: true,
+      organizer: { select: { name: true } },
       _count: { select: { events: true, orders: { where: { status: 'PAID' } } } },
     },
   });
@@ -23,7 +51,8 @@ export async function listUsers(_req, res) {
 export async function changeRole(req, res) {
   const { id } = req.valid.params;
   if (id === req.user.id) throw badRequest('No puedes cambiar tu propio rol');
-  const user = await prisma.user.update({ where: { id }, data: { role: req.body.role }, select: { id: true, role: true } });
+  // Si deja de ser personal de puerta, ya no pertenece a ningún organizador.
+  const user = await prisma.user.update({ where: { id }, data: { role: req.body.role, organizerId: null }, select: { id: true, role: true } });
   res.json({ user });
 }
 

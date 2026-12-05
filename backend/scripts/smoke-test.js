@@ -36,6 +36,7 @@ function check(label, actual, expected, extra = '') {
 const buyer = await session('comprador@platea.dev');
 const buyer2 = await session('comprador2@platea.dev');
 const org = await session('organizador@platea.dev');
+const admin = await session('admin@platea.dev');
 
 const { data: list } = await anon('/events');
 const ev = list.events.find((e) => e.title.startsWith('Sinfon'));
@@ -94,6 +95,12 @@ check('Personal valida una entrada', (await staff(`/checkin/${code2}`, { method:
 check('Personal no ve el panel de ventas', (await staff('/organizer/events')).status, 403);
 check('Personal no puede comprar', (await staff(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [free[40].id] } })).status, 403);
 check('Organizador quita al personal', (await org(`/organizer/staff/${staffId}`, { method: 'DELETE' })).status, 204);
+
+// Alta manual desde Administración (solo se prueban rechazos: no deja cuentas de prueba).
+const nuevo = { name: 'Nueva Cuenta', email: 'comprador@platea.dev', password: PASSWORD, role: 'ORGANIZER' };
+check('Comprador no puede crear usuarios', (await buyer('/admin/users', { method: 'POST', body: nuevo })).status, 403);
+check('Admin: correo repetido', (await admin('/admin/users', { method: 'POST', body: nuevo })).status, 409);
+check('Admin: personal sin organizador', (await admin('/admin/users', { method: 'POST', body: { ...nuevo, email: 'x@platea.dev', role: 'STAFF' } })).status, 400);
 
 r = await buyer2(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [free[30].id] } });
 check('Comprador 2 reserva otra', r.status, 201);
