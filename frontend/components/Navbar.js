@@ -138,7 +138,7 @@ function NavbarInner() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_48px_-12px_rgb(22_18_29/0.25)]"
+                    className="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-3rem)] origin-top-right overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-[0_24px_48px_-12px_rgb(22_18_29/0.25)]"
                   >
                     <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-night text-sm font-bold text-white">{initials(user.name)}</span>
