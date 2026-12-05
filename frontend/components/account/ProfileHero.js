@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutDashboard, ShieldCheck, Ticket } from 'lucide-react';
+import { LayoutDashboard, ScanLine, ShieldCheck, Ticket } from 'lucide-react';
 import { motion } from '@/components/motion';
 import { initials, levelFor, monthYear } from './stats';
 
@@ -8,6 +8,7 @@ const ROLES = {
   BUYER: { label: 'Comprador', icon: Ticket, className: 'bg-white/10 text-white' },
   ORGANIZER: { label: 'Organizador', icon: LayoutDashboard, className: 'bg-accent/20 text-accent-strong' },
   ADMIN: { label: 'Administrador', icon: ShieldCheck, className: 'bg-primary/25 text-white' },
+  STAFF: { label: 'Personal de puerta', icon: ScanLine, className: 'bg-emerald-400/20 text-emerald-200' },
 };
 
 export default function ProfileHero({ user, displayName, totalTickets }) {
@@ -49,7 +50,7 @@ export default function ProfileHero({ user, displayName, totalTickets }) {
           </div>
         </div>
 
-        <LevelCard level={level} />
+        {user.role === 'BUYER' && <LevelCard level={level} />}
       </div>
     </section>
   );

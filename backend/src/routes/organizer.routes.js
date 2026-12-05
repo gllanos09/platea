@@ -9,6 +9,8 @@ router.use(requireAuth, requireRole('ORGANIZER', 'ADMIN'));
 
 router.get('/events', ctrl.myEvents);
 router.get('/events/:id/stats', validate(idParam, 'params'), ctrl.eventStats);
-router.post('/tickets/:code/check-in', validate(ctrl.codeParam, 'params'), ctrl.checkIn);
+router.get('/staff', ctrl.listStaff);
+router.post('/staff', validate(ctrl.staffSchema), ctrl.createStaff);
+router.delete('/staff/:id', validate(idParam, 'params'), ctrl.deleteStaff);
 
 export default router;

@@ -29,6 +29,9 @@ export default function RoleSelect({ userId, role, disabled }) {
     }
   }
 
+  // El personal de puerta lo gestiona su organizador desde el panel, no el admin.
+  if (role === 'STAFF') return <span className="text-sm text-muted">Personal de puerta</span>;
+
   return (
     <span className="flex items-center gap-2">
       <select

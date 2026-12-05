@@ -13,7 +13,7 @@ export default function CheckInBox({ onDone }) {
     if (!code.trim()) return;
     setBusy(true);
     try {
-      const { ticket } = await api(`/organizer/tickets/${encodeURIComponent(code.trim().toUpperCase())}/check-in`, { method: 'POST' });
+      const { ticket } = await api(`/checkin/${encodeURIComponent(code.trim().toUpperCase())}`, { method: 'POST' });
       setResult({ ok: true, title: `✓ Bienvenido/a, ${ticket.holder}`, text: ticket.seat });
       setCode('');
       onDone?.();

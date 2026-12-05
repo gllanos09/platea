@@ -1,9 +1,8 @@
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
-import { conflict, forbidden, notFound } from '../lib/httpError.js';
+import { conflict, notFound } from '../lib/httpError.js';
 import { getOwnedEvent, seatAvailability, toNumber } from '../services/events.service.js';
-
-export const codeParam = z.object({ code: z.string().trim().toUpperCase().min(6).max(20) });
 
 export async function myEvents(req, res) {
   const where = req.user.role === 'ADMIN' ? {} : { organizerId: req.user.id };
@@ -71,30 +70,32 @@ export async function eventStats(req, res) {
   });
 }
 
-// Validación en la puerta: el organizador escanea/escribe el código del QR.
-export async function checkIn(req, res) {
-  const { code } = req.valid.params;
-  const ticket = await prisma.ticket.findUnique({
-    where: { code },
-    include: { seat: { include: { zone: true } }, order: { include: { event: true, user: { select: { name: true } } } } },
-  });
-  if (!ticket) throw notFound('Entrada no válida');
-  const { event } = ticket.order;
-  if (req.user.role !== 'ADMIN' && event.organizerId !== req.user.id) throw forbidden('Esta entrada es de otro organizador');
+// ---- Personal de puerta ----
+// El organizador crea cuentas que SOLO pueden validar entradas de sus eventos.
 
-  const info = {
-    code: ticket.code,
-    event: event.title,
-    holder: ticket.order.user.name,
-    seat: `${ticket.seat.zone.name} · Fila ${ticket.seat.row} · Butaca ${ticket.seat.number}`,
-  };
+export const staffSchema = z.object({
+  name: z.string().trim().min(2, 'Nombre muy corto').max(80),
+  email: z.string().trim().toLowerCase().email('Correo inválido'),
+  password: z.string().min(8, 'Mínimo 8 caracteres').max(72),
+});
 
-  // UPDATE condicional: aunque escaneen el mismo QR en dos puertas a la vez, solo una lo acepta.
-  const { count } = await prisma.ticket.updateMany({ where: { id: ticket.id, checkedInAt: null }, data: { checkedInAt: new Date() } });
-  if (count === 0) {
-    const used = await prisma.ticket.findUnique({ where: { id: ticket.id }, select: { checkedInAt: true } });
-    const err = conflict(`Entrada ya usada (${used.checkedInAt.toLocaleTimeString('es-PE', { timeZone: 'America/Lima' })})`);
-    throw err;
-  }
-  res.json({ ok: true, ticket: info });
+const publicStaff = ({ id, name, email, createdAt }) => ({ id, name, email, createdAt });
+
+export async function listStaff(req, res) {
+  const staff = await prisma.user.findMany({ where: { role: 'STAFF', organizerId: req.user.id }, orderBy: { createdAt: 'asc' } });
+  res.json({ staff: staff.map(publicStaff) });
+}
+
+export async function createStaff(req, res) {
+  const { name, email, password } = req.body;
+  if (await prisma.user.findUnique({ where: { email } })) throw conflict('Ya existe una cuenta con ese correo');
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = await prisma.user.create({ data: { name, email, passwordHash, role: 'STAFF', organizerId: req.user.id } });
+  res.status(201).json({ staff: publicStaff(user) });
+}
+
+export async function deleteStaff(req, res) {
+  const { count } = await prisma.user.deleteMany({ where: { id: req.valid.params.id, role: 'STAFF', organizerId: req.user.id } });
+  if (!count) throw notFound('Personal no encontrado');
+  res.status(204).end();
 }

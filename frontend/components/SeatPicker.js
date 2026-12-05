@@ -28,7 +28,7 @@ function describeView(seat) {
   return `A ${distance.toFixed(1)} m del escenario · ${side}${height}`;
 }
 
-const ROLE_NAME = { ORGANIZER: 'organizador', ADMIN: 'administrador' };
+const ROLE_NAME = { ORGANIZER: 'organizador', ADMIN: 'administrador', STAFF: 'personal de puerta' };
 
 export default function SeatPicker({ event, viewerRole = 'BUYER' }) {
   const canBuy = viewerRole === 'BUYER';

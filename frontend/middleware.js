@@ -8,9 +8,10 @@ const COOKIE_NAME = 'platea_token';
 const RULES = [
   { prefix: '/admin', roles: ['ADMIN'] },
   { prefix: '/panel', roles: ['ORGANIZER', 'ADMIN'] },
-  { prefix: '/mis-entradas', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
-  { prefix: '/checkout', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
-  { prefix: '/cuenta', roles: ['BUYER', 'ORGANIZER', 'ADMIN'] },
+  { prefix: '/validar', roles: ['STAFF', 'ORGANIZER', 'ADMIN'] },
+  { prefix: '/mis-entradas', roles: ['BUYER'] },
+  { prefix: '/checkout', roles: ['BUYER'] },
+  { prefix: '/cuenta', roles: ['BUYER', 'ORGANIZER', 'ADMIN', 'STAFF'] },
 ];
 const GUEST_ONLY = ['/login', '/registro'];
 

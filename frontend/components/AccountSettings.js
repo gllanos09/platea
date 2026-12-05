@@ -27,8 +27,10 @@ export default function AccountSettings() {
   const [tab, setTab] = useState('perfil');
 
   useEffect(() => {
-    Promise.all([api('/auth/me'), api('/me/tickets').catch(() => ({ orders: [] }))])
-      .then(([{ user }, { orders }]) => {
+    // Solo los compradores tienen entradas: las demás cuentas no piden ni muestran compras.
+    api('/auth/me')
+      .then(async ({ user }) => {
+        const { orders } = user.role === 'BUYER' ? await api('/me/tickets').catch(() => ({ orders: [] })) : { orders: [] };
         setUser(user);
         setName(user.name);
         setOrders(orders);
@@ -48,6 +50,7 @@ export default function AccountSettings() {
     );
   }
   if (!user || !orders) return <AccountSkeleton />;
+  const buyer = user.role === 'BUYER';
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-12">
@@ -55,13 +58,13 @@ export default function AccountSettings() {
         <ProfileHero user={user} displayName={name} totalTickets={stats.totalTickets} />
       </Reveal>
 
-      <StatsGrid stats={stats} />
+      {buyer && <StatsGrid stats={stats} />}
 
-      <NextEventCard event={stats.nextEvent} />
+      {buyer && <NextEventCard event={stats.nextEvent} />}
 
       <div>
         <div role="tablist" aria-label="Secciones de la cuenta" className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1">
-          {TABS.map(({ id, label, icon: Icon }) => {
+          {TABS.filter((t) => buyer || t.id !== 'actividad').map(({ id, label, icon: Icon }) => {
             const active = tab === id;
             return (
               <button

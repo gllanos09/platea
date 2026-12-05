@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LayoutDashboard, LogOut, MapPin, Search, Settings, ShieldCheck, Ticket, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, MapPin, ScanLine, Search, Settings, ShieldCheck, Ticket, Users, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -9,7 +9,7 @@ import Logo from '@/components/Logo';
 import { api } from '@/lib/api';
 import { CATEGORIES } from '@/lib/categories';
 
-const ROLE_LABEL = { ADMIN: 'Administrador', ORGANIZER: 'Organizador', BUYER: 'Comprador' };
+const ROLE_LABEL = { ADMIN: 'Administrador', ORGANIZER: 'Organizador', BUYER: 'Comprador', STAFF: 'Personal de puerta' };
 
 const initials = (name = '') =>
   name
@@ -121,9 +121,15 @@ function NavbarInner() {
           <span className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted lg:flex">
             <MapPin className="size-4 text-primary" /> Lima
           </span>
-          {user && (
+          {/* Acceso directo según el rol: el comprador ve sus entradas; el personal, la puerta. */}
+          {user?.role === 'BUYER' && (
             <Link href="/mis-entradas" aria-label="Mis entradas" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-surface-2">
               <Ticket className="size-4" /> <span className="hidden sm:inline">Mis entradas</span>
+            </Link>
+          )}
+          {user && user.role !== 'BUYER' && (
+            <Link href="/validar" aria-label="Validar entradas" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-surface-2">
+              <ScanLine className="size-4" /> <span className="hidden sm:inline">Validar entradas</span>
             </Link>
           )}
 
@@ -164,6 +170,11 @@ function NavbarInner() {
                       {isOrganizer && (
                         <MenuLink href="/panel" Icon={LayoutDashboard}>
                           Panel del organizador
+                        </MenuLink>
+                      )}
+                      {isOrganizer && (
+                        <MenuLink href="/panel/equipo" Icon={Users}>
+                          Personal de puerta
                         </MenuLink>
                       )}
                       {user.role === 'ADMIN' && (

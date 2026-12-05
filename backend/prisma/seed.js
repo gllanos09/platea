@@ -77,6 +77,9 @@ async function main() {
   const org = await upsertUser('Producciones Platea', 'organizador@platea.dev', 'ORGANIZER');
   const buyer = await upsertUser('Camila Rojas', 'comprador@platea.dev', 'BUYER');
   const buyer2 = await upsertUser('Diego Quispe', 'comprador2@platea.dev', 'BUYER');
+  // Personal de puerta: solo valida entradas de los eventos de "Producciones Platea".
+  const staff = await upsertUser('Lucía Puerta', 'puerta@platea.dev', 'STAFF');
+  await prisma.user.update({ where: { id: staff.id }, data: { organizerId: org.id } });
 
   await prisma.event.deleteMany({ where: { organizerId: org.id } });
 
@@ -219,6 +222,7 @@ async function main() {
     { rol: 'ORGANIZER', email: org.email },
     { rol: 'BUYER', email: buyer.email },
     { rol: 'BUYER', email: buyer2.email },
+    { rol: 'STAFF', email: staff.email },
   ]);
   console.log(`Contraseña de todas las cuentas: ${PASSWORD}`);
   console.log(`${VENUES.length} recintos · ${EVENTS.length} eventos`);

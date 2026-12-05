@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   // Supabase: DATABASE_URL = pooler (puerto 6543, para la app); DIRECT_URL = conexión directa (5432, para migraciones)
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
@@ -13,6 +13,7 @@ enum Role {
   ADMIN
   ORGANIZER
   BUYER
+  STAFF // personal de puerta: solo valida entradas de su organizador
 }
 
 enum VenueTemplate {
@@ -55,6 +56,10 @@ model User {
   passwordHash String
   role         Role     @default(BUYER)
   createdAt    DateTime @default(now())
+  // Solo para STAFF: el organizador para el que trabaja.
+  organizerId  String?
+  organizer    User?    @relation("Staff", fields: [organizerId], references: [id], onDelete: Cascade)
+  staff        User[]   @relation("Staff")
 
   events    Event[]
   orders    Order[]
@@ -149,8 +154,8 @@ model Order {
   paidAt    DateTime?
   createdAt DateTime    @default(now())
 
-  user    User     @relation(fields: [userId], references: [id])
-  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id])
+  event   Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
   tickets Ticket[]
   items   OrderItem[]
 }

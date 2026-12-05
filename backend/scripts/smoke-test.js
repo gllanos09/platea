@@ -73,15 +73,27 @@ check('Tarjeta inválida', (await buyer(`/orders/${orderId}/pay`, { method: 'POS
 r = await buyer(`/orders/${orderId}/pay`, { method: 'POST', body: card('4242 4242 4242 4242') });
 check('Pago aprobado', r.status, 200, r.data.tickets?.map((t) => t.code).join(', '));
 const code = r.data.tickets[0].code;
+const code2 = r.data.tickets[1].code;
 check('Pagar dos veces', (await buyer(`/orders/${orderId}/pay`, { method: 'POST', body: card('4242 4242 4242 4242') })).status, 409);
 
 r = await anon(`/events/${eventId}/seats`);
 check('Butacas pasan a SOLD', r.data.seats.filter((s) => s.id === s1.id || s.id === s2.id).every((s) => s.status === 'SOLD'), true);
 
-check('Comprador no puede validar entradas', (await buyer(`/organizer/tickets/${code}/check-in`, { method: 'POST' })).status, 403);
-check('Check-in en la puerta', (await org(`/organizer/tickets/${code}/check-in`, { method: 'POST' })).status, 200);
-r = await org(`/organizer/tickets/${code}/check-in`, { method: 'POST' });
+check('Comprador no puede validar entradas', (await buyer(`/checkin/${code}`, { method: 'POST' })).status, 403);
+check('Check-in en la puerta', (await org(`/checkin/${code}`, { method: 'POST' })).status, 200);
+r = await org(`/checkin/${code}`, { method: 'POST' });
 check('Entrada usada dos veces', r.status, 409, `"${r.data.error}"`);
+
+// Personal de puerta: valida entradas, pero no ve ventas ni ingresos.
+const staffEmail = `puerta-prueba-${Date.now()}@platea.dev`;
+r = await org('/organizer/staff', { method: 'POST', body: { name: 'Puerta Prueba', email: staffEmail, password: PASSWORD } });
+check('Organizador crea personal de puerta', r.status, 201);
+const staffId = r.data.staff?.id;
+const staff = await session(staffEmail);
+check('Personal valida una entrada', (await staff(`/checkin/${code2}`, { method: 'POST' })).status, 200);
+check('Personal no ve el panel de ventas', (await staff('/organizer/events')).status, 403);
+check('Personal no puede comprar', (await staff(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [free[40].id] } })).status, 403);
+check('Organizador quita al personal', (await org(`/organizer/staff/${staffId}`, { method: 'DELETE' })).status, 204);
 
 r = await buyer2(`/events/${eventId}/holds`, { method: 'POST', body: { seatIds: [free[30].id] } });
 check('Comprador 2 reserva otra', r.status, 201);

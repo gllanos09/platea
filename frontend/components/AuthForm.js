@@ -64,7 +64,7 @@ export default function AuthForm({ mode }) {
       const next = params.get('next');
       // Solo rutas internas, para evitar redirecciones abiertas.
       const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
-      const destination = safeNext || (user.role === 'BUYER' ? '/eventos' : '/panel');
+      const destination = safeNext || { BUYER: '/eventos', STAFF: '/validar' }[user.role] || '/panel';
       // Telón de bienvenida: se cierra aquí y se vuelve a abrir en la página de destino.
       const firstName = user.name.split(' ')[0];
       setWelcome(firstName);

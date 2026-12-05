@@ -48,7 +48,7 @@ export default function Footer() {
         <FooterCol title="Organizadores">
           <li><Link href="/registro" className="hover:text-white">Vende con Platea</Link></li>
           <li><Link href="/panel" className="hover:text-white">Panel del organizador</Link></li>
-          <li><Link href="/panel/check-in" className="hover:text-white">Validar entradas</Link></li>
+          <li><Link href="/validar" className="hover:text-white">Validar entradas</Link></li>
         </FooterCol>
       </div>
 
