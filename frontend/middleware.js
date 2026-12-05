@@ -52,5 +52,5 @@ export async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/cuenta/:path*', '/admin/:path*', '/panel/:path*', '/mis-entradas/:path*', '/checkout/:path*', '/eventos/:slug/butacas', '/login', '/registro'],
+  matcher: ['/validar/:path*', '/cuenta/:path*', '/admin/:path*', '/panel/:path*', '/mis-entradas/:path*', '/checkout/:path*', '/eventos/:slug/butacas', '/login', '/registro'],
 };
