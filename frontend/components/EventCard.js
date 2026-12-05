@@ -17,7 +17,7 @@ export default function EventCard({ event, priority = false }) {
   const left = a.total ? a.available / a.total : 1;
   return (
     <Link href={`/eventos/${event.slug}`} className="group block">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2">
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2 transition duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-primary/25 group-hover:ring-2 group-hover:ring-primary/40">
         {event.imageUrl && (
           <Image
             src={event.imageUrl}
@@ -28,6 +28,7 @@ export default function EventCard({ event, priority = false }) {
             priority={priority}
           />
         )}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
         <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
           {categoryLabel(event.category)}
         </span>
