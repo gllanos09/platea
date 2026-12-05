@@ -11,7 +11,7 @@ Proyecto final — Desarrollo de Aplicaciones Web Avanzado (Tecsup).
 | **Sitio** | https://platea-ashen.vercel.app |
 | API | https://platea-api.onrender.com/api/health |
 
-<img src="docs/img/qr-platea.png" alt="QR al sitio de Platea" width="180" />
+<img src="assets/qr-platea.png" alt="QR al sitio de Platea" width="180" />
 
 > La API usa el plan gratuito de Render: si estuvo inactiva, la primera petición puede tardar ~50 s. Un workflow de GitHub Actions la consulta cada 10 minutos para mantenerla activa.
 
@@ -44,14 +44,19 @@ Navegador ──► Vercel (Next.js 15)
               Render (Express 5 + Prisma)  ──►  Supabase (PostgreSQL)
 ```
 
-El frontend actúa como **BFF**: el navegador nunca llama directamente a Render, así la cookie de sesión es del mismo dominio y no hay problemas de CORS ni de cookies de terceros. Detalle en [docs/03-arquitectura.md](docs/03-arquitectura.md).
+![Diagrama de arquitectura](assets/arq.png)
 
-**¿Por qué SQL y no NoSQL?** Butacas, órdenes y entradas son datos fuertemente relacionados que exigen transacciones ACID y restricciones únicas (una butaca → una entrada) para evitar la doble venta. Ver [docs/04-modelo-datos.md](docs/04-modelo-datos.md).
+El frontend actúa como **BFF**: el navegador nunca llama directamente a Render, así la cookie de sesión es del mismo dominio y no hay problemas de CORS ni de cookies de terceros.
+
+**¿Por qué SQL y no NoSQL?** Butacas, órdenes y entradas son datos fuertemente relacionados que exigen transacciones ACID y restricciones únicas (una butaca → una entrada) para evitar la doble venta.
+
+### Modelo entidad-relación
+
+![Diagrama E-R](assets/er.png)
 
 ## Stack
 - **backend/** — Express 5, Prisma 6, PostgreSQL (Supabase), JWT, Zod, helmet, express-rate-limit
 - **frontend/** — Next.js 15 (App Router), Tailwind CSS v4, Three.js (react-three-fiber, drei, postprocessing), Motion, Recharts
-- **docs/** — planificación, arquitectura, modelo E-R, API, despliegue, presentación
 
 ## API (resumen)
 
@@ -66,8 +71,6 @@ El frontend actúa como **BFF**: el navegador nunca llama directamente a Render,
 | POST / PATCH / DELETE | `/api/events` · `/api/events/:id` · `…/publish` · `…/unpublish` | Organizador, Admin |
 | GET / POST | `/api/organizer/events` · `…/:id/stats` · `/api/organizer/tickets/:code/check-in` | Organizador, Admin |
 | GET / PATCH | `/api/admin/users` · `/api/admin/users/:id/role` · `/api/admin/stats` | Admin |
-
-Detalle completo en [docs/05-api-endpoints.md](docs/05-api-endpoints.md).
 
 ## Desarrollo local
 ```bash
@@ -100,8 +103,6 @@ npm run test:smoke -- https://platea-ashen.vercel.app # también contra producci
 | Base de datos | Supabase (aws us-east-1) | `DATABASE_URL` por pooler (6543, `?pgbouncer=true`), `DIRECT_URL` (5432) para migraciones |
 | API | Render (Virginia) | Blueprint [`render.yaml`](render.yaml): build `npm ci && npx prisma migrate deploy`, health `/api/health` |
 | Frontend | Vercel | Root `frontend`; variables `API_URL`, `JWT_SECRET`, `NEXT_PUBLIC_SITE_URL` |
-
-Pasos detallados en [docs/07-despliegue.md](docs/07-despliegue.md).
 
 ---
 Los eventos son ficticios y se presentan en recintos reales de Lima solo con fines académicos. Imágenes de Unsplash y videos de Mixkit.

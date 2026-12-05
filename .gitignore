@@ -9,3 +9,6 @@ coverage/
 *.log
 .DS_Store
 .vercel
+
+# Planificación interna (no se publica)
+docs/
