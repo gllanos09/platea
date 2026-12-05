@@ -75,6 +75,67 @@ export const TEMPLATES = {
   },
 };
 
+// Estadio a escala reducida: cancha centrada en el origen (x = ancho, z = largo).
+// En conciertos el escenario se arma sobre el lado norte de la cancha (z < 0) y se agregan butacas en el campo.
+export const STADIUM = { pitchW: 30, pitchL: 46, standGap: 4.5, rows: 6, rowDepth: 0.9, rowRise: 0.55, stageFrontZ: -15 };
+
+function stadiumStand({ prefix, zoneKey, side, count, fixed }) {
+  const seats = [];
+  for (let r = 0; r < STADIUM.rows; r++) {
+    const row = `${prefix}-${ROWS[r]}`;
+    const offset = Math.abs(fixed) + r * STADIUM.rowDepth; // cada fila se aleja de la cancha y sube
+    for (let i = 0; i < count; i++) {
+      const along = round(-(count - 1) / 2 + i); // butacas cada 1 m (bloques de tribuna)
+      const y = round(0.6 + r * STADIUM.rowRise);
+      const pos = side === 'x' ? { x: round(Math.sign(fixed) * offset), z: along } : { x: along, z: round(Math.sign(fixed) * offset) };
+      seats.push({ row, number: i + 1, zoneKey, y, ...pos });
+    }
+  }
+  return seats;
+}
+
+const STADIUM_ZONES = {
+  CAMPO: { key: 'CAMPO', name: 'Campo', color: '#e11d48' },
+  OCCIDENTE: { key: 'OCCIDENTE', name: 'Occidente', color: '#7c3aed' },
+  ORIENTE: { key: 'ORIENTE', name: 'Oriente', color: '#0891b2' },
+  NORTE: { key: 'NORTE', name: 'Norte', color: '#16a34a' },
+  SUR: { key: 'SUR', name: 'Sur', color: '#ea580c' },
+};
+
+TEMPLATES.STADIUM = {
+  label: 'Estadio (cancha + 4 tribunas)',
+  zones: Object.values(STADIUM_ZONES),
+  zonesFor(category) {
+    const z = STADIUM_ZONES;
+    return category === 'DEPORTE' ? [z.OCCIDENTE, z.ORIENTE, z.NORTE, z.SUR] : [z.CAMPO, z.OCCIDENTE, z.ORIENTE, z.SUR];
+  },
+  build({ category } = {}) {
+    const { pitchW, pitchL, standGap } = STADIUM;
+    const sideX = pitchW / 2 + standGap;
+    const endZ = pitchL / 2 + standGap;
+    const seats = [
+      ...stadiumStand({ prefix: 'OCC', zoneKey: 'OCCIDENTE', side: 'x', count: 45, fixed: -sideX }),
+      ...stadiumStand({ prefix: 'ORI', zoneKey: 'ORIENTE', side: 'x', count: 45, fixed: sideX }),
+      ...stadiumStand({ prefix: 'SUR', zoneKey: 'SUR', side: 'z', count: 29, fixed: endZ }),
+    ];
+    if (category === 'DEPORTE') {
+      seats.push(...stadiumStand({ prefix: 'NOR', zoneKey: 'NORTE', side: 'z', count: 29, fixed: -endZ }));
+    } else {
+      // Campo: sillas sobre la cancha frente al escenario.
+      for (let r = 0; r < 10; r++) {
+        for (let i = 0; i < 28; i++) {
+          seats.push({ row: `CAM-${ROWS[r]}`, number: i + 1, zoneKey: 'CAMPO', x: round(-10.8 + i * 0.8), y: 0, z: round(STADIUM.stageFrontZ + 3 + r * 1.1) });
+        }
+      }
+    }
+    return seats;
+  },
+};
+
+export function zonesFor(template, category) {
+  return template.zonesFor ? template.zonesFor(category) : template.zones;
+}
+
 export function getTemplate(key) {
   const t = TEMPLATES[key];
   if (!t) throw new Error(`Plantilla desconocida: ${key}`);

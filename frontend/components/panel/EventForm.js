@@ -82,12 +82,12 @@ export default function EventForm() {
               {Object.entries(CATEGORIES).map(([key, c]) => (
                 <label
                   key={key}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/30 ${
                     form.category === key ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border text-muted hover:text-foreground'
                   }`}
                 >
                   <input type="radio" name="category" value={key} checked={form.category === key} onChange={set('category')} className="sr-only" />
-                  {c.icon} {c.label}
+                  <c.Icon className="size-4" aria-hidden /> {c.label}
                 </label>
               ))}
             </div>
@@ -126,7 +126,7 @@ export default function EventForm() {
             {venues.map((v) => (
               <label
                 key={v.id}
-                className={`cursor-pointer rounded-xl border p-4 transition ${
+                className={`cursor-pointer rounded-xl border p-4 transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/30 ${
                   form.venueId === v.id ? 'border-primary bg-primary/5 ring-4 ring-primary/10' : 'border-border hover:border-foreground/30'
                 }`}
               >

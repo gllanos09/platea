@@ -50,7 +50,7 @@ export default function ActivityList({ orders }) {
                       {capitalize(dateLong(o.event.startsAt))} · {time(o.event.startsAt)} · {o.event.venueName}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${past ? 'bg-surface-2 text-muted' : 'bg-success/10 text-success'}`}>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${past ? 'bg-surface-2 text-muted' : 'bg-success/10 text-success'}`}>
                     {past ? 'Finalizado' : 'Próximo'}
                   </span>
                 </div>

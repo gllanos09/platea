@@ -1,4 +1,4 @@
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Inter } from 'next/font/google';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { MotionProvider } from '@/components/motion';
@@ -6,7 +6,8 @@ import { WelcomeCurtain } from '@/components/Curtain';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', weight: ['500', '600', '700', '800'] });
+// Serif con contraste alto para títulos: evoca carteleras y programas de teatro.
+const display = Fraunces({ subsets: ['latin'], variable: '--font-display-serif', axes: ['opsz', 'SOFT'] });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -24,7 +25,7 @@ export const viewport = { themeColor: '#ffffff' };
 // La sesión de la barra se obtiene en el cliente (Navbar → /api/auth/session).
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="es" className={`${inter.variable} ${display.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <MotionProvider>
           <Navbar />

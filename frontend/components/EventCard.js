@@ -17,23 +17,22 @@ export default function EventCard({ event, priority = false }) {
   const left = a.total ? a.available / a.total : 1;
   return (
     <Link href={`/eventos/${event.slug}`} className="group block">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2 transition duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-primary/25 group-hover:ring-2 group-hover:ring-primary/40">
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2 transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-night/15">
         {event.imageUrl && (
           <Image
             src={event.imageUrl}
             alt={event.title}
             fill
             sizes="(min-width: 1280px) 280px, (min-width: 768px) 25vw, 50vw"
-            className="object-cover transition duration-500 ease-out group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             priority={priority}
           />
         )}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
           {categoryLabel(event.category)}
         </span>
-        {left < 0.25 && <span className="absolute bottom-2.5 left-2.5 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white">Últimas entradas</span>}
-        <span className="absolute inset-x-0 bottom-0 translate-y-full bg-primary py-2.5 text-center text-sm font-bold text-white transition duration-300 group-hover:translate-y-0">
+        {left < 0.25 && <span className="absolute bottom-2.5 left-2.5 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">Últimas entradas</span>}
+        <span className="absolute inset-x-0 bottom-0 translate-y-full bg-primary py-2.5 text-center text-sm font-bold text-white transition-transform duration-300 ease-out group-hover:translate-y-0">
           Comprar entradas
         </span>
       </div>
@@ -45,7 +44,7 @@ export default function EventCard({ event, priority = false }) {
           <MapPin className="size-3.5" /> {event.district ?? 'Lima'}
         </span>
       </div>
-      <h3 className="mt-2 line-clamp-2 text-[15px] font-bold uppercase leading-snug transition group-hover:text-primary">{event.title}</h3>
+      <h3 className="mt-2 line-clamp-2 text-[15px] font-bold uppercase leading-snug">{event.title}</h3>
       <p className="mt-0.5 line-clamp-1 text-sm text-muted">
         {event.venueName} · {time(event.startsAt)}
       </p>

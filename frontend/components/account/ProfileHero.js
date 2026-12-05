@@ -78,7 +78,7 @@ function LevelCard({ level }) {
           <Icon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-white/60">Nivel {level.index + 1}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Nivel {level.index + 1}</p>
           <p className="truncate font-display text-base font-bold">{level.name}</p>
         </div>
       </div>

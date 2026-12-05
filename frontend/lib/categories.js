@@ -1,4 +1,4 @@
-import { Baby, Drama, Mic, Music2, PersonStanding, Presentation } from 'lucide-react';
+import { Baby, Drama, Mic, Music2, PersonStanding, Presentation, Trophy } from 'lucide-react';
 
 const img = (id) => `https://images.unsplash.com/photo-${id}?w=800&q=70&auto=format&fit=crop`;
 
@@ -9,6 +9,7 @@ export const CATEGORIES = {
   DANZA: { label: 'Danza', single: 'Danza', Icon: PersonStanding, image: img('1508700929628-666bc8bd84ea') },
   CONFERENCIA: { label: 'Conferencias', single: 'Conferencia', Icon: Presentation, image: img('1540575467063-178a50c2df87') },
   INFANTIL: { label: 'Familia', single: 'Infantil', Icon: Baby, image: img('1585699324551-f6c309eedeca') },
+  DEPORTE: { label: 'Deportes', single: 'Deporte', Icon: Trophy, image: img('1574629810360-7efbbe195018') },
 };
 
 export const categoryLabel = (key) => CATEGORIES[key]?.single ?? key;

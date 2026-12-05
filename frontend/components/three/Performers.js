@@ -26,6 +26,11 @@ function Human({ position = [0, 0, 0], rotation = 0, outfit = '#141018', skin = 
       body.current.position.y = position[1] + Math.abs(Math.sin(t * 2.2)) * 0.18;
       armL.current.rotation.z = 2.4 + Math.sin(t * 2.2) * 0.4;
       armR.current.rotation.z = -2.4 - Math.sin(t * 2.2) * 0.4;
+    } else if (anim === 'run') {
+      body.current.position.x = position[0] + Math.sin(t * 0.5) * 1.6;
+      body.current.position.y = position[1] + Math.abs(Math.sin(t * 6)) * 0.08;
+      armL.current.rotation.x = Math.sin(t * 6) * 0.7;
+      armR.current.rotation.x = -Math.sin(t * 6) * 0.7;
     } else if (anim === 'talk') {
       body.current.rotation.y = rotation + Math.sin(t * 0.6) * 0.35;
       armR.current.rotation.x = -0.6 + Math.sin(t * 1.8) * 0.35;
@@ -138,7 +143,48 @@ function MicStand({ position }) {
 }
 
 // El escenario tiene su piso a la altura `floor`; el borde frontal está en z = 0.
+// Partido: dos equipos en formación 4-4-2 sobre la cancha (z < 0 local, z > 0 visitante).
+function Match() {
+  const ball = useRef();
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (ball.current) ball.current.position.set(Math.sin(t * 0.7) * 6, 0.22 + Math.abs(Math.sin(t * 2.4)) * 0.6, Math.sin(t * 0.43) * 9);
+  });
+  const lines = [
+    [0.1, [0]],
+    [0.28, [-9, -3, 3, 9]],
+    [0.55, [-9, -3, 3, 9]],
+    [0.8, [-3, 3]],
+  ];
+  const team = (side, color) =>
+    lines.flatMap(([depth, xs], li) =>
+      xs.map((x, k) => (
+        <Human
+          key={`${side}-${li}-${k}`}
+          position={[x, 0, side * (22 - depth * 21)]}
+          rotation={side > 0 ? 0 : Math.PI}
+          outfit={li === 0 ? '#f5c518' : color}
+          skin={(li + k) % 4}
+          anim={li === 0 ? 'idle' : 'run'}
+          phase={li * 1.7 + k}
+        />
+      ))
+    );
+  return (
+    <group>
+      {team(-1, '#e7e5e4')}
+      {team(1, '#b91c1c')}
+      <mesh ref={ball} castShadow>
+        <sphereGeometry args={[0.22, 16, 12]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
 export default function Performers({ category, floor, stageWidth }) {
+  if (category === 'DEPORTE') return <Match />;
+
   const f = floor;
   if (category === 'CONCIERTO') {
     // Orquesta en semicírculo + director en podio.

@@ -141,7 +141,7 @@ export default function Checkout({ orderId }) {
                 <p className="flex items-center gap-2 font-bold">
                   <CreditCard className="size-5 text-primary" /> Tarjeta de crédito o débito
                 </p>
-                <span className="flex gap-1.5 text-[10px] font-extrabold">
+                <span className="flex gap-1.5 text-xs font-extrabold">
                   <span className={`rounded border px-1.5 py-0.5 ${brand === 'VISA' ? 'border-[#1a1f71] text-[#1a1f71]' : 'border-border text-muted'}`}>VISA</span>
                   <span className={`rounded border px-1.5 py-0.5 ${brand === 'MASTERCARD' ? 'border-[#eb001b] text-[#eb001b]' : 'border-border text-muted'}`}>MASTERCARD</span>
                 </span>

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, conflict, forbidden, notFound } from '../lib/httpError.js';
-import { getTemplate } from '../lib/venueTemplates.js';
+import { getTemplate, zonesFor } from '../lib/venueTemplates.js';
 
 export function slugify(text) {
   const base = text
@@ -25,7 +25,8 @@ export async function createEvent(organizerId, data) {
   const venue = await prisma.venue.findUnique({ where: { id: data.venueId } });
   if (!venue) throw badRequest('Recinto no encontrado');
   const template = getTemplate(venue.template);
-  const missing = template.zones.filter((z) => !(z.key in data.prices));
+  const zones = zonesFor(template, data.category);
+  const missing = zones.filter((z) => !(z.key in data.prices));
   if (missing.length) throw badRequest(`Falta precio para: ${missing.map((z) => z.name).join(', ')}`);
 
   return prisma.$transaction(
@@ -46,14 +47,14 @@ export async function createEvent(organizerId, data) {
           venueTemplate: venue.template,
           startsAt: data.startsAt,
           zones: {
-            create: template.zones.map((z) => ({ key: z.key, name: z.name, color: z.color, price: data.prices[z.key] })),
+            create: zones.map((z) => ({ key: z.key, name: z.name, color: z.color, price: data.prices[z.key] })),
           },
         },
         include: { zones: true },
       });
 
       const zoneIdByKey = Object.fromEntries(event.zones.map((z) => [z.key, z.id]));
-      const seats = template.build().map(({ zoneKey, ...s }) => ({ ...s, eventId: event.id, zoneId: zoneIdByKey[zoneKey] }));
+      const seats = template.build({ category: data.category }).map(({ zoneKey, ...s }) => ({ ...s, eventId: event.id, zoneId: zoneIdByKey[zoneKey] }));
       await tx.seat.createMany({ data: seats });
 
       return { ...event, seatCount: seats.length };

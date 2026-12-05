@@ -1,4 +1,4 @@
-import { Armchair, Box, CalendarDays, CheckCircle2, ChevronRight, Clock, CreditCard, DoorOpen, IdCard, MapPin, Navigation, QrCode, RotateCcw, Timer } from 'lucide-react';
+import { Armchair, Box, CalendarDays, CheckCircle2, ChevronRight, Clock, CreditCard, DoorOpen, IdCard, Info, MapPin, Navigation, QrCode, RotateCcw, Timer } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -68,6 +68,9 @@ export default async function EventPage({ params }) {
   const weekday = new Intl.DateTimeFormat('es-PE', { weekday: 'short', timeZone: 'America/Lima' }).format(d).replace('.', '');
   const dayMonth = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'America/Lima' }).format(d).replace(/\./g, '');
 
+  // Artistas reales usados solo como demo: se avisa en pantalla y no se publican "ofertas" para buscadores.
+  const demo = /demostración académica/i.test(event.description ?? '');
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -83,7 +86,7 @@ export default async function EventPage({ params }) {
       address: { '@type': 'PostalAddress', streetAddress: address, addressLocality: 'Lima', addressCountry: 'PE' },
     },
     organizer: { '@type': 'Organization', name: event.organizer },
-    offers: event.zones.map((z) => ({
+    offers: demo ? undefined : event.zones.map((z) => ({
       '@type': 'Offer',
       name: z.name,
       price: z.price,
@@ -153,6 +156,15 @@ export default async function EventPage({ params }) {
                     </div>
                   ))}
                 </dl>
+
+                {demo && (
+                  <p className="mt-6 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <span>
+                      <b>Demo académica.</b> Este evento existe, pero Platea es un proyecto de clase: aquí no se venden entradas reales. Puedes probar el flujo completo con la tarjeta de prueba.
+                    </span>
+                  </p>
+                )}
 
                 <h2 className="mt-8 text-xl font-extrabold">Descripción</h2>
                 <div className="mt-3">

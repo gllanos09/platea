@@ -57,10 +57,10 @@ export default function HeroCarousel({ events }) {
         >
           {e.imageUrl && <Image src={e.imageUrl} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="kenburns object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-t from-night via-night/50 to-transparent sm:bg-gradient-to-r sm:from-night sm:via-night/70 sm:to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-6 sm:inset-y-0 sm:right-auto sm:flex sm:max-w-[60%] sm:flex-col sm:justify-center sm:p-12">
+          <div className="absolute inset-x-0 bottom-0 p-6 sm:inset-y-0 sm:right-auto sm:flex sm:max-w-[62%] sm:pl-20 sm:flex-col sm:justify-center sm:p-12">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }}>
               <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wide">{categoryLabel(e.category)}</span>
-              <h2 className="mt-4 font-display text-4xl font-extrabold uppercase leading-[0.95] sm:text-6xl">{e.title}</h2>
+              <h2 className={`mt-4 text-balance font-display font-extrabold uppercase leading-[0.95] ${e.title.length > 28 ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl'}`}>{e.title}</h2>
               <p className="mt-4 text-lg font-bold text-accent-strong sm:text-xl">
                 {bannerDate(e.startsAt)} <span className="text-white/50">|</span> {time(e.startsAt)}
               </p>
@@ -89,7 +89,7 @@ export default function HeroCarousel({ events }) {
           <button onClick={() => go(i + 1, 1)} className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-foreground shadow-lg transition hover:bg-white sm:grid" aria-label="Siguiente">
             <ChevronRight className="size-5" />
           </button>
-          <div className="absolute bottom-5 right-5 flex items-center gap-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2">
+          <div className="absolute right-5 top-5 flex items-center gap-2 sm:bottom-5 sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2">
             {events.map((ev, k) => (
               <button
                 key={ev.id}

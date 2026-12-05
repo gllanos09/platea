@@ -10,7 +10,7 @@ export function MotionProvider({ children }) {
 }
 
 // Aparece con un leve desplazamiento hacia arriba cuando entra en pantalla.
-export function Reveal({ children, delay = 0, y = 24, className, as = 'div' }) {
+export function Reveal({ children, delay = 0, y = 12, className, as = 'div' }) {
   const Tag = motion[as];
   return (
     <Tag
@@ -18,7 +18,7 @@ export function Reveal({ children, delay = 0, y = 24, className, as = 'div' }) {
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, ease: EASE, delay }}
+      transition={{ duration: 0.4, ease: EASE, delay }}
     >
       {children}
     </Tag>
@@ -26,7 +26,7 @@ export function Reveal({ children, delay = 0, y = 24, className, as = 'div' }) {
 }
 
 // Contenedor que escalona la aparición de sus hijos <StaggerItem>.
-export function Stagger({ children, className, delay = 0, step = 0.08 }) {
+export function Stagger({ children, className, delay = 0, step = 0.05 }) {
   return (
     <motion.div
       className={className}
@@ -44,7 +44,7 @@ export function StaggerItem({ children, className }) {
   return (
     <motion.div
       className={className}
-      variants={{ hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } } }}
+      variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } } }}
     >
       {children}
     </motion.div>

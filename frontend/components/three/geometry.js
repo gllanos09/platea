@@ -139,3 +139,42 @@ export function hashOf(str) {
   }
   return (h >>> 0) / 4294967295;
 }
+
+// Césped con franjas y líneas de cancha (para el estadio). w × l en metros.
+export function pitchTexture(w, l, { lines = true } = {}) {
+  const ppm = 24; // píxeles por metro
+  return canvasTexture(
+    Math.round(w * ppm),
+    Math.round(l * ppm),
+    (ctx, W, H) => {
+      const stripes = 12;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 ? '#2f7d32' : '#38913b';
+        ctx.fillRect(0, (i * H) / stripes, W, H / stripes + 1);
+      }
+      if (!lines) return;
+      const m = (v) => v * ppm;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 3;
+      const pad = m(1);
+      ctx.strokeRect(pad, pad, W - 2 * pad, H - 2 * pad);
+      ctx.beginPath();
+      ctx.moveTo(pad, H / 2);
+      ctx.lineTo(W - pad, H / 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, m(4), 0, Math.PI * 2);
+      ctx.stroke();
+      for (const top of [true, false]) {
+        const y0 = top ? pad : H - pad;
+        const s = top ? 1 : -1;
+        ctx.strokeRect(W / 2 - m(8), top ? y0 : y0 - m(7), m(16), m(7)); // área grande
+        ctx.strokeRect(W / 2 - m(4), top ? y0 : y0 - m(2.5), m(8), m(2.5)); // área chica
+        ctx.beginPath();
+        ctx.arc(W / 2, y0 + s * m(5), m(3.5), top ? 0.25 * Math.PI : 1.25 * Math.PI, top ? 0.75 * Math.PI : 1.75 * Math.PI);
+        ctx.stroke();
+      }
+    },
+    [1, 1]
+  );
+}

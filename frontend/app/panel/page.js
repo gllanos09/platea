@@ -5,7 +5,7 @@ import { serverApi } from '@/lib/server-api';
 
 export const metadata = { title: 'Panel del organizador', robots: { index: false } };
 
-const TEMPLATE_LABEL = { THEATER: 'Teatro', AUDITORIUM: 'Auditorio' };
+const TEMPLATE_LABEL = { THEATER: 'Teatro', AUDITORIUM: 'Auditorio', STADIUM: 'Estadio' };
 
 export default async function PanelPage() {
   const data = await serverApi('/organizer/events', { auth: true }).catch(() => null);

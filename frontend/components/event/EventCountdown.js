@@ -26,7 +26,7 @@ export default function EventCountdown({ startsAt }) {
       {(values ?? parts(0)).map(([v, label]) => (
         <div key={label} className="rounded-xl bg-surface-2 py-2 text-center">
           <p className="text-2xl font-extrabold tabular-nums">{values ? String(v).padStart(2, '0') : '--'}</p>
-          <p className="text-[11px] uppercase tracking-wider text-muted">{label}</p>
+          <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
         </div>
       ))}
     </div>

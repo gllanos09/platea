@@ -4,10 +4,10 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Timer } from 'lucide-react';
+import { ChevronLeft, Timer, X, ZoomIn, ZoomOut } from 'lucide-react';
 import Countdown from '@/components/Countdown';
 import PurchaseSteps from '@/components/PurchaseSteps';
-import SeatMap from '@/components/SeatMap';
+import SeatMap, { SeatMark } from '@/components/SeatMap';
 import { api } from '@/lib/api';
 import { money } from '@/lib/format';
 
@@ -35,7 +35,15 @@ export default function SeatPicker({ event }) {
   const [mode, setMode] = useState('overview');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
+  const [zoomed, setZoomed] = useState(false);
   const toastTimer = useRef();
+  const mapScroll = useRef(null);
+
+  // Al ampliar el mapa (celulares) se centra la vista en el medio de la sala.
+  useEffect(() => {
+    const el = mapScroll.current;
+    if (zoomed && el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, [zoomed]);
 
   const zonesById = useMemo(() => Object.fromEntries(event.zones.map((z) => [z.id, z])), [event.zones]);
 
@@ -78,7 +86,7 @@ export default function SeatPicker({ event }) {
       await api(`/events/${event.id}/holds`, { method: 'POST', body: { seatIds: [selected.id] } });
       notify(`Fila ${selected.row} · Butaca ${selected.number} reservada por 5 minutos`, 'success');
     } catch (err) {
-      notify(err.status === 409 ? '😬 Alguien la tomó justo antes que tú. Elige otra.' : err.message, 'error');
+      notify(err.status === 409 ? 'Alguien la tomó justo antes que tú. Elige otra.' : err.message, 'error');
     } finally {
       await load();
       setBusy(false);
@@ -142,17 +150,19 @@ export default function SeatPicker({ event }) {
         {/* Vista 3D */}
         <section className="relative h-[46vh] overflow-hidden rounded-2xl bg-night shadow-[0_24px_48px_-24px_rgb(26_20_35/0.6)] lg:h-[calc(100dvh-12rem)]" aria-label="Vista 3D de la sala">
           <SeatView3D seats={seats} zones={event.zones} selected={selected} mode={mode} template={event.venueTemplate} category={event.category} videoUrl={event.videoUrl} imageUrl={event.imageUrl} />
-          <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-black/60 p-1 text-xs backdrop-blur">
+          <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-black/60 p-1 text-sm backdrop-blur" role="group" aria-label="Cámara">
             <button
               onClick={() => setMode('seat')}
               disabled={!selected}
-              className={`rounded-full px-3 py-1.5 transition disabled:opacity-40 ${mode === 'seat' ? 'bg-white text-night' : 'text-white/70'}`}
+              aria-pressed={mode === 'seat'}
+              className={`min-h-10 rounded-full px-4 font-medium transition-colors duration-150 disabled:opacity-40 ${mode === 'seat' ? 'bg-white text-night' : 'text-white/80 hover:text-white'}`}
             >
               Desde la butaca
             </button>
             <button
               onClick={() => setMode('overview')}
-              className={`rounded-full px-3 py-1.5 transition ${mode === 'overview' ? 'bg-white text-night' : 'text-white/70'}`}
+              aria-pressed={mode === 'overview'}
+              className={`min-h-10 rounded-full px-4 font-medium transition-colors duration-150 ${mode === 'overview' ? 'bg-white text-night' : 'text-white/80 hover:text-white'}`}
             >
               Vista general
             </button>
@@ -173,12 +183,25 @@ export default function SeatPicker({ event }) {
         </section>
 
         <div className="space-y-4">
-          <section className="card p-4" aria-label="Mapa de butacas">
-            <SeatMap seats={seats} zonesById={zonesById} selectedId={selectedId} onSelect={select} />
+          <section className="card relative p-4" aria-label="Mapa de butacas">
+            <div ref={mapScroll} className={zoomed ? 'no-scrollbar max-h-[55vh] overflow-auto overscroll-contain rounded-lg' : ''}>
+              <div style={{ width: zoomed ? '250%' : '100%' }}>
+                <SeatMap seats={seats} zonesById={zonesById} selectedId={selectedId} onSelect={select} template={event.venueTemplate} category={event.category} />
+              </div>
+            </div>
+            {/* En celulares las butacas son pequeñas: se puede ampliar el mapa y desplazarlo con el dedo. */}
+            <button
+              onClick={() => setZoomed((z) => !z)}
+              aria-pressed={zoomed}
+              className="btn-ghost absolute bottom-6 right-6 !px-3 !py-2 shadow-md lg:hidden"
+            >
+              {zoomed ? <ZoomOut className="size-4" aria-hidden /> : <ZoomIn className="size-4" aria-hidden />}
+              {zoomed ? 'Ver toda la sala' : 'Ampliar mapa'}
+            </button>
           </section>
 
           {selected && (
-            <section className="card flex items-center justify-between gap-3 p-4">
+            <section className="card flex items-center justify-between gap-3 p-4" aria-live="polite">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-sm text-muted">
                   <span className="size-2.5 rounded-full" style={{ background: selZone.color }} />
@@ -256,14 +279,17 @@ function Legend({ zones }) {
   const items = [
     ...zones.map((z) => [z.color, `${z.name} ${money(z.price)}`]),
     ['#f5a524', 'Tus butacas'],
-    ['#e5cf9a', 'Reservada'],
-    ['#cfc8d6', 'Vendida'],
+    ['#f1e3bd', 'Reservada', 'HELD'],
+    ['#e4e1e8', 'Vendida', 'SOLD'],
   ];
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-      {items.map(([color, label]) => (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+      {items.map(([color, label, status]) => (
         <li key={label} className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full" style={{ background: color }} />
+          <svg viewBox="-0.25 -0.25 0.5 0.5" className="size-3.5" aria-hidden>
+            <rect x={-0.21} y={-0.21} width={0.42} height={0.42} rx={0.1} fill={color} />
+            <SeatMark status={status} />
+          </svg>
           {label}
         </li>
       ))}
@@ -295,8 +321,12 @@ function Summary({ className, mine, zonesById, total, holdUntil, busy, onRelease
                 </span>
                 <span className="flex items-center gap-3">
                   {money(zonesById[s.zoneId].price)}
-                  <button className="text-muted hover:text-danger" onClick={() => onRelease(s.id)} aria-label={`Soltar fila ${s.row} butaca ${s.number}`}>
-                    ✕
+                  <button
+                    className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-danger/10 hover:text-danger"
+                    onClick={() => onRelease(s.id)}
+                    aria-label={`Soltar fila ${s.row} butaca ${s.number}`}
+                  >
+                    <X className="size-4" aria-hidden />
                   </button>
                 </span>
               </li>

@@ -159,7 +159,7 @@ export default function AuthForm({ mode }) {
                       return (
                         <label
                           key={value}
-                          className={`relative flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${
+                          className={`relative flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-primary/30 ${
                             active ? 'border-primary bg-primary/5 ring-4 ring-primary/10' : 'border-border hover:border-foreground/30'
                           }`}
                         >
@@ -341,7 +341,7 @@ export function Showcase({ isRegister }) {
               </span>
               <div className="text-left">
                 <p className="text-xs font-bold">{isRegister ? '¡Bienvenido!' : 'Fila D · Butaca 5'}</p>
-                <p className="text-[10px] text-white/70">{isRegister ? 'Tu primera entrada' : 'Delantera · S/ 95'}</p>
+                <p className="text-xs text-white/70">{isRegister ? 'Tu primera entrada' : 'Delantera · S/ 95'}</p>
               </div>
             </div>
             <div className="mt-2 grid grid-cols-8 gap-0.5">
@@ -368,7 +368,7 @@ export function Showcase({ isRegister }) {
         </motion.div>
 
         <div className="mx-auto mb-6 h-3 w-2/3 rounded-full bg-gradient-to-r from-transparent via-accent to-transparent opacity-80 blur-[1px]" />
-        <p className="mb-5 text-center text-[10px] font-semibold uppercase tracking-[0.4em] text-white/50">Escenario</p>
+        <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.4em] text-white/50">Escenario</p>
         <div className="space-y-2">
           {rows.map((count, r) => (
             <div key={r} className="flex justify-center gap-1.5">

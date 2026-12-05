@@ -1,89 +1,72 @@
-import { ArrowRight, Armchair, Box, MapPin, TrendingUp } from 'lucide-react';
+import { Armchair, Box, LayoutGrid, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import EventCard from '@/components/EventCard';
 import HeroCarousel from '@/components/home/HeroCarousel';
-import { Reveal, Stagger, StaggerItem } from '@/components/motion';
+import MoreSections from '@/components/home/MoreSections';
+import Rail from '@/components/home/Rail';
+import TrendingRail from '@/components/home/TrendingRail';
+import { Reveal } from '@/components/motion';
 import { CATEGORIES } from '@/lib/categories';
 import { getPublishedEvents, getVenues } from '@/lib/events';
-import { dateShort, money } from '@/lib/format';
 
 export const revalidate = 30;
 
+// Qué tan vendido está un evento (0 a 1): lo usamos para "Tendencias".
+const soldShare = (e) => (e.availability.total ? 1 - e.availability.available / e.availability.total : 0);
+
 export default async function HomePage() {
   const [events, venues] = await Promise.all([getPublishedEvents(), getVenues()]);
-  const featured = events.slice(0, 5);
-  // "Tendencias": los que más se están vendiendo.
-  const trending = [...events].sort((a, b) => a.availability.available / a.availability.total - b.availability.available / b.availability.total).slice(0, 3);
-  const thisWeek = events.filter((e) => new Date(e.startsAt) - Date.now() < 10 * 86400000);
+  const byTrend = [...events].sort((a, b) => soldShare(b) - soldShare(a));
+  const hero = byTrend.slice(0, 6);
+  const trending = byTrend.slice(0, 10);
+  const soon = events.filter((e) => new Date(e.startsAt) - Date.now() < 21 * 86400000);
+  const ofCats = (...cats) => events.filter((e) => cats.includes(e.category));
+
+  // Secciones que se van cargando al bajar (las vacías no se muestran).
+  const sections = [
+    { key: 'trend', icon: 'TREND', title: 'Lo más vendido', subtitle: 'Los eventos que todos están comprando.', events: byTrend.slice(0, 12), href: '/eventos' },
+    { key: 'concerts', icon: 'CONCIERTO', title: 'Conciertos', subtitle: 'De la cumbia al metal, en estadios y teatros.', events: ofCats('CONCIERTO'), href: '/eventos?categoria=CONCIERTO' },
+    { key: 'sports', icon: 'DEPORTE', title: 'Partidos', subtitle: 'Elige tu tribuna y mira la cancha desde tu asiento.', events: ofCats('DEPORTE'), href: '/eventos?categoria=DEPORTE' },
+    { key: 'soon', icon: 'WEEK', title: 'Próximas semanas', subtitle: 'Planes para estas fechas.', events: soon, href: '/eventos' },
+    { key: 'stage', icon: 'TEATRO', title: 'Teatro, danza y stand-up', events: ofCats('TEATRO', 'DANZA', 'STANDUP'), href: '/eventos?categoria=TEATRO' },
+    { key: 'family', icon: 'INFANTIL', title: 'En familia y aprendizaje', events: ofCats('INFANTIL', 'CONFERENCIA'), href: '/eventos?categoria=INFANTIL' },
+  ].filter((s) => s.events.length > 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4">
       {/* Destacados + tendencias */}
-      {featured.length > 0 && (
-        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
-          <HeroCarousel events={featured} />
-          <aside className="card hidden flex-col p-5 lg:flex">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <TrendingUp className="size-5 text-primary" /> Tendencias
-            </h2>
-            <div className="mt-4 flex flex-1 flex-col gap-3">
-              {trending.map((e, k) => (
-                <Link key={e.id} href={`/eventos/${e.slug}`} className="group flex flex-1 items-center gap-3 rounded-xl p-1.5 transition hover:bg-surface-2">
-                  <span className="w-5 text-center text-2xl font-extrabold text-primary/30 transition group-hover:text-primary">{k + 1}</span>
-                  <span className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl">
-                    {e.imageUrl && <Image src={e.imageUrl} alt="" fill sizes="80px" className="object-cover" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-bold uppercase text-primary">{dateShort(e.startsAt)}</span>
-                    <span className="line-clamp-2 text-sm font-bold leading-snug">{e.title}</span>
-                    <span className="block text-xs text-muted">desde {money(e.minPrice)}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </aside>
+      {hero.length > 0 && (
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
+          <HeroCarousel events={hero} />
+          <TrendingRail events={trending} />
         </div>
       )}
 
-      {/* Categorías con foto */}
-      <section className="mt-12">
-        <h2 className="section-title">Explora por categoría</h2>
-        <Stagger className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" step={0.05}>
+      {/* Categorías con ícono */}
+      <section className="mt-10" aria-labelledby="cats">
+        <h2 id="cats" className="sr-only">
+          Categorías
+        </h2>
+        <Rail label="Categorías">
+          <Link href="/eventos" className="group flex w-24 shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-28">
+            <span className="grid size-16 place-items-center rounded-2xl bg-primary text-white shadow-md shadow-primary/25 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-active:scale-95 sm:size-20">
+              <LayoutGrid className="size-7" aria-hidden />
+            </span>
+            <span className="text-sm font-bold">Todos</span>
+          </Link>
           {Object.entries(CATEGORIES).map(([key, c]) => (
-            <StaggerItem key={key}>
-              <Link href={`/eventos?categoria=${key}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night">
-                <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 16vw, 50vw" className="object-cover opacity-80 transition duration-500 group-hover:scale-110 group-hover:opacity-100" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                <span className="absolute bottom-3 left-3 flex items-center gap-2 font-display text-lg font-extrabold text-white">
-                  <c.Icon className="size-5" /> {c.label}
-                </span>
-              </Link>
-            </StaggerItem>
+            <Link key={key} href={`/eventos?categoria=${key}`} className="group flex w-24 shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-28">
+              <span className="relative grid size-16 place-items-center overflow-hidden rounded-2xl bg-night text-white transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-active:scale-95 sm:size-20">
+                <Image src={c.image} alt="" fill sizes="80px" className="object-cover opacity-45 transition-opacity duration-300 group-hover:opacity-60" />
+                <c.Icon className="relative size-7" aria-hidden />
+              </span>
+              <span className="text-sm font-bold">{c.label}</span>
+            </Link>
           ))}
-        </Stagger>
+        </Rail>
       </section>
 
-      {/* Imperdibles */}
-      {events.length > 0 && (
-        <section className="card mt-12 p-5 sm:p-7">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="section-title">
-              ¡Planes <span className="text-primary">imperdibles!</span>
-            </h2>
-            <Link href="/eventos" className="flex items-center gap-1 text-sm font-bold text-primary hover:underline">
-              Ver todos <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <Stagger className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-            {events.slice(0, 8).map((e, k) => (
-              <StaggerItem key={e.id}>
-                <EventCard event={e} priority={k < 4} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </section>
-      )}
+      {sections.length > 0 && <MoreSections sections={sections} />}
 
       {/* Diferenciador de Platea */}
       <Reveal className="relative mt-12 overflow-hidden rounded-3xl bg-night text-white">
@@ -118,20 +101,6 @@ export default async function HomePage() {
           </div>
         </div>
       </Reveal>
-
-      {/* Esta semana */}
-      {thisWeek.length > 0 && (
-        <section className="mt-12">
-          <h2 className="section-title">Esta semana en Lima</h2>
-          <div className="no-scrollbar -mx-4 mt-5 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
-            {thisWeek.map((e) => (
-              <div key={e.id} className="w-56 shrink-0 snap-start">
-                <EventCard event={e} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* Recintos */}
       {venues.length > 0 && (

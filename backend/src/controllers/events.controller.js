@@ -13,7 +13,7 @@ import {
 
 const prices = z.record(z.string(), z.coerce.number().positive('El precio debe ser mayor a 0').max(10000));
 
-export const CATEGORIES = ['CONCIERTO', 'TEATRO', 'STANDUP', 'DANZA', 'CONFERENCIA', 'INFANTIL'];
+export const CATEGORIES = ['CONCIERTO', 'TEATRO', 'STANDUP', 'DANZA', 'CONFERENCIA', 'INFANTIL', 'DEPORTE'];
 
 export const createEventSchema = z.object({
   title: z.string().trim().min(3, 'Título muy corto').max(120),

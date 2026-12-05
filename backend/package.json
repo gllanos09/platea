@@ -10,6 +10,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
+    "db:seed:cartelera": "node prisma/seed-cartelera.js",
     "postinstall": "prisma generate",
     "test:smoke": "node scripts/smoke-test.js",
     "test:concurrency": "node scripts/concurrency-test.js"

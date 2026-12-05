@@ -68,7 +68,7 @@ function CountdownBlocks({ until }) {
       {parts.map(([label, value]) => (
         <div key={label} className="min-w-16 rounded-xl border border-white/10 bg-white/10 px-2 py-2 text-center backdrop-blur-sm">
           <p className="font-mono text-2xl font-bold tabular-nums">{String(value).padStart(2, '0')}</p>
-          <p className="text-[10px] uppercase tracking-widest text-white/60">{label}</p>
+          <p className="text-xs uppercase tracking-widest text-white/60">{label}</p>
         </div>
       ))}
     </div>

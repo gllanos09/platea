@@ -55,7 +55,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:justify-between">
           <p>© 2026 Platea · Proyecto académico de Desarrollo de Aplicaciones Web Avanzado (Tecsup).</p>
-          <p>Eventos ficticios en recintos reales de Lima · distribución de butacas referencial · pagos simulados.</p>
+          <p>Demo académica: no se venden entradas reales · distribución de butacas referencial · pagos simulados.</p>
         </div>
       </div>
     </footer>

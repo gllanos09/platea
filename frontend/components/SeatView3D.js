@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { arcTier, carpetTexture, chairGeometries, hashOf, personGeometries, pleatedCurtain, woodTexture } from '@/components/three/geometry';
+import { arcTier, carpetTexture, chairGeometries, hashOf, personGeometries, pitchTexture, pleatedCurtain, woodTexture } from '@/components/three/geometry';
 import Performers from '@/components/three/Performers';
 import StageScreen from '@/components/three/StageScreen';
 
@@ -16,6 +16,8 @@ const STAGE_H = 1.1; // altura del escenario
 const HALLS = {
   THEATER: { stageW: 17, stageD: 7.4, wallX: 12.5, backZ: 17.5, ceiling: 13, archX: 9.6, archTop: 9.6, focus: new THREE.Vector3(0, 2.4, -3), overview: [0, 10.5, 16.5] },
   AUDITORIUM: { stageW: 13, stageD: 6.2, wallX: 8.5, backZ: 15, ceiling: 9.5, archX: 7.6, archTop: 7.6, focus: new THREE.Vector3(0, 2.6, -3), overview: [0, 7.6, 14.2] },
+  // Estadio: cancha centrada en el origen. En conciertos el escenario va al norte (z < 0).
+  STADIUM: { stageW: 20, stageD: 7, stageZ: -15, pitchW: 30, pitchL: 46, focus: new THREE.Vector3(0, 0, 0), concertFocus: new THREE.Vector3(0, 4, -19), overview: [0, 30, 44] },
 };
 
 const VELVET = new THREE.Color('#8e1530');
@@ -28,10 +30,19 @@ const CLOTHES = ['#1d1f2b', '#2b2027', '#3a3f4f', '#4a2f2a', '#20302b', '#5a5a62
 const SKIN = ['#c99a7a', '#a9775a', '#e2b99a', '#8a5a3e', '#b98a6a'].map((c) => new THREE.Color(c));
 
 const dummy = new THREE.Object3D();
-const yawOf = (s, template) => (template === 'THEATER' ? Math.atan2(s.x, s.z + 5) : 0);
+// Orientación de cada butaca: en el teatro miran al centro del arco; en el estadio, cada tribuna mira a la cancha.
+const yawOf = (s, template) => {
+  if (template === 'THEATER') return Math.atan2(s.x, s.z + 5);
+  if (template === 'STADIUM') {
+    if (Math.abs(s.x) > HALLS.STADIUM.pitchW / 2) return Math.sign(s.x) * (Math.PI / 2);
+    if (s.z < -HALLS.STADIUM.pitchL / 2) return Math.PI;
+  }
+  return 0;
+};
 
 /* ---------- Butacas y público ---------- */
-function Seats({ seats, zonesById, selectedId, template }) {
+function Seats({ seats, zonesById, selected, template }) {
+  const selectedId = selected?.id;
   const up = useRef();
   const frame = useRef();
   const torso = useRef();
@@ -63,7 +74,9 @@ function Seats({ seats, zonesById, selectedId, template }) {
       up.current.setColorAt(i, c);
 
       // Público sentado en las butacas vendidas: muestra cuánto tapan las cabezas de adelante.
-      const occupied = s.status === 'SOLD' && s.id !== selectedId;
+      // En el estadio se mira de costado a lo largo de la fila: ocultamos al público pegado a tu asiento.
+      const neighbor = template === 'STADIUM' && selected && Math.hypot(s.x - selected.x, s.z - selected.z) < 3.2 && Math.abs(s.y - selected.y) < 0.3;
+      const occupied = s.status === 'SOLD' && s.id !== selectedId && !neighbor;
       const r = hashOf(s.id);
       dummy.position.set(s.x, s.y, s.z);
       dummy.rotation.set(0, yawOf(s, template) + (r - 0.5) * 0.3, 0);
@@ -79,7 +92,7 @@ function Seats({ seats, zonesById, selectedId, template }) {
     head.current.instanceMatrix.needsUpdate = true;
     torso.current.instanceColor.needsUpdate = true;
     head.current.instanceColor.needsUpdate = true;
-  }, [seats, selectedId, zonesById, template]);
+  }, [seats, selectedId, selected, zonesById, template]);
 
   const n = seats.length;
   return (
@@ -116,6 +129,24 @@ function Tiers({ seats, template, carpet }) {
         return { geometry: arcTier({ rIn: r.dist - 0.5, rOut: r.dist + 0.5, half: balcony ? 0.62 : 0.66, cz: -5, height: Math.max(r.y - base, 0.02) }), base };
       });
     }
+    if (template === 'STADIUM') {
+      // Un escalón de concreto por fila, del largo de la fila.
+      const bounds = new Map();
+      for (const s of seats) {
+        if (s.y < 0.1) continue; // sillas sobre el césped
+        const b = bounds.get(s.row) ?? { minX: s.x, maxX: s.x, minZ: s.z, maxZ: s.z, y: s.y };
+        b.minX = Math.min(b.minX, s.x);
+        b.maxX = Math.max(b.maxX, s.x);
+        b.minZ = Math.min(b.minZ, s.z);
+        b.maxZ = Math.max(b.maxZ, s.z);
+        bounds.set(s.row, b);
+      }
+      return [...bounds.values()].map((b) => ({
+        concrete: true,
+        box: [b.maxX - b.minX + 1, b.y, b.maxZ - b.minZ + 1],
+        pos: [(b.minX + b.maxX) / 2, b.y / 2, (b.minZ + b.maxZ) / 2],
+      }));
+    }
     return list.map((r) => ({ box: [11.6, Math.max(r.y, 0.02), 0.96], pos: [0, Math.max(r.y, 0.02) / 2, r.z] }));
   }, [seats, template]);
 
@@ -129,7 +160,7 @@ function Tiers({ seats, template, carpet }) {
         ) : (
           <mesh key={i} position={t.pos} receiveShadow>
             <boxGeometry args={t.box} />
-            <meshStandardMaterial map={carpet} color="#b06070" roughness={0.95} />
+            {t.concrete ? <meshStandardMaterial color="#8d8a92" roughness={0.95} /> : <meshStandardMaterial map={carpet} color="#b06070" roughness={0.95} />}
           </mesh>
         )
       )}
@@ -319,6 +350,137 @@ function Hall({ template, carpet, wood }) {
   );
 }
 
+/* ---------- Estadio: cancha, tribunas, torres de luz y escenario ---------- */
+function Stadium({ concert, wood }) {
+  const S = HALLS.STADIUM;
+  const grass = useMemo(() => pitchTexture(S.pitchW, S.pitchL, { lines: !concert }), [S.pitchW, S.pitchL, concert]);
+  const outerW = S.pitchW + 26;
+  const outerL = S.pitchL + 26;
+  return (
+    <group>
+      {/* Pista atlética y explanada */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+        <planeGeometry args={[outerW + 30, outerL + 30]} />
+        <meshStandardMaterial color="#3b2a2a" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+        <planeGeometry args={[S.pitchW + 6, S.pitchL + 6]} />
+        <meshStandardMaterial color="#a4463a" roughness={0.95} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[S.pitchW, S.pitchL]} />
+        <meshStandardMaterial map={grass} roughness={0.9} />
+      </mesh>
+
+      {/* Arcos (solo en partidos) */}
+      {!concert &&
+        [-1, 1].map((side) => (
+          <group key={side} position={[0, 0, side * (S.pitchL / 2 - 1)]}>
+            {[-1.8, 1.8].map((x) => (
+              <mesh key={x} position={[x, 0.9, 0]}>
+                <cylinderGeometry args={[0.06, 0.06, 1.8, 10]} />
+                <meshStandardMaterial color="#ffffff" />
+              </mesh>
+            ))}
+            <mesh position={[0, 1.8, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.06, 0.06, 3.7, 10]} />
+              <meshStandardMaterial color="#ffffff" />
+            </mesh>
+            <mesh position={[0, 0.9, side * 0.6]}>
+              <boxGeometry args={[3.6, 1.8, 0.02]} />
+              <meshStandardMaterial color="#ffffff" transparent opacity={0.25} />
+            </mesh>
+          </group>
+        ))}
+
+      {/* Muro perimetral detrás de las tribunas */}
+      {[
+        [0, -outerL / 2, outerW, 0.6],
+        [0, outerL / 2, outerW, 0.6],
+        [-outerW / 2, 0, 0.6, outerL],
+        [outerW / 2, 0, 0.6, outerL],
+      ].map(([x, z, w, d], k) => (
+        <mesh key={k} position={[x, 3.5, z]}>
+          <boxGeometry args={[w, 7, d]} />
+          <meshStandardMaterial color="#4a4652" roughness={0.9} />
+        </mesh>
+      ))}
+      {/* Torres de iluminación en las esquinas */}
+      {[
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ].map(([sx, sz]) => (
+        <group key={`${sx}${sz}`} position={[sx * (outerW / 2 - 1), 0, sz * (outerL / 2 - 1)]}>
+          <mesh position={[0, 9, 0]}>
+            <cylinderGeometry args={[0.25, 0.4, 18, 10]} />
+            <meshStandardMaterial color="#6b6874" metalness={0.5} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 18.5, 0]} rotation={[0, Math.atan2(sx, sz), 0]}>
+            <boxGeometry args={[3.2, 2, 0.4]} />
+            <meshStandardMaterial color="#fffbe8" emissive="#fff4cc" emissiveIntensity={3} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Escenario de concierto sobre el lado norte */}
+      {concert && (
+        <group position={[0, 0, S.stageZ]}>
+          <mesh position={[0, STAGE_H / 2, -S.stageD / 2]} receiveShadow castShadow>
+            <boxGeometry args={[S.stageW, STAGE_H, S.stageD]} />
+            <meshStandardMaterial color="#141018" roughness={0.6} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, STAGE_H + 0.002, -S.stageD / 2]}>
+            <planeGeometry args={[S.stageW, S.stageD]} />
+            <meshStandardMaterial map={wood} roughness={0.5} />
+          </mesh>
+          {/* Estructura de luces (truss) */}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * (S.stageW / 2 - 0.4), 6, -S.stageD + 0.6]}>
+              <boxGeometry args={[0.5, 12, 0.5]} />
+              <meshStandardMaterial color="#2b2b33" metalness={0.6} roughness={0.4} />
+            </mesh>
+          ))}
+          <mesh position={[0, 12, -S.stageD + 0.6]}>
+            <boxGeometry args={[S.stageW, 0.5, 0.5]} />
+            <meshStandardMaterial color="#2b2b33" metalness={0.6} roughness={0.4} />
+          </mesh>
+          {Array.from({ length: 9 }, (_, i) => (
+            <mesh key={i} position={[-S.stageW / 2 + 2 + (i * (S.stageW - 4)) / 8, 11.6, -S.stageD + 1]}>
+              <sphereGeometry args={[0.22, 12, 10]} />
+              <meshStandardMaterial color={i % 2 ? '#ff3d8b' : '#3db7ff'} emissive={i % 2 ? '#ff3d8b' : '#3db7ff'} emissiveIntensity={3} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      )}
+    </group>
+  );
+}
+
+function StadiumLighting({ showMode, concert }) {
+  const ambient = useRef();
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-dt * 2);
+    const target = concert && showMode ? 0.25 : 0.7;
+    ambient.current.intensity += (target - ambient.current.intensity) * k;
+  });
+  return (
+    <>
+      <ambientLight ref={ambient} intensity={0.7} color="#eef2ff" />
+      <hemisphereLight args={['#cfe0ff', '#1d2a1a', 0.6]} />
+      <directionalLight position={[18, 30, 20]} intensity={1.6} color="#fff6e0" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-40} shadow-camera-right={40} shadow-camera-top={40} shadow-camera-bottom={-40} />
+      <directionalLight position={[-18, 30, -20]} intensity={0.9} color="#e8efff" />
+      {concert && (
+        <>
+          <pointLight position={[-6, 10, HALLS.STADIUM.stageZ - 2]} intensity={120} distance={30} color="#ff3d8b" />
+          <pointLight position={[6, 10, HALLS.STADIUM.stageZ - 2]} intensity={120} distance={30} color="#3db7ff" />
+        </>
+      )}
+    </>
+  );
+}
+
 /* ---------- Iluminación de la función ---------- */
 function Lighting({ template, showMode, category }) {
   const H = HALLS[template];
@@ -415,9 +577,11 @@ export default function SeatView3D({ seats, zones, selected, mode, template, cat
   const [hq, setHq] = useState(true); // calidad alta; baja sola si el equipo va lento
   const textures = useMemo(() => ({ carpet: carpetTexture([10, 10]), wood: woodTexture([3, 2]) }), []);
 
+  const stadium = tpl === 'STADIUM';
+  const concert = stadium && category !== 'DEPORTE';
   const fromSeat = mode === 'seat' && selected;
-  const target = fromSeat ? new THREE.Vector3(selected.x, selected.y + EYE_HEIGHT, selected.z) : new THREE.Vector3(...H.overview);
-  const focus = fromSeat ? H.focus : new THREE.Vector3(0, 1.4, 1);
+  const target = fromSeat ? new THREE.Vector3(selected.x, selected.y + EYE_HEIGHT + (stadium ? 0.35 : 0), selected.z) : new THREE.Vector3(...H.overview);
+  const focus = fromSeat ? (concert ? H.concertFocus : H.focus) : new THREE.Vector3(0, 1.4, stadium ? 0 : 1);
 
   // Al cambiar de butaca, se vuelve a mirar de frente.
   const key = fromSeat ? selected.id : 'overview';
@@ -430,7 +594,7 @@ export default function SeatView3D({ seats, zones, selected, mode, template, cat
   return (
     <Canvas
       shadows
-      camera={{ position: H.overview, fov: 55, near: 0.05, far: 120 }}
+      camera={{ position: H.overview, fov: 55, near: 0.05, far: 220 }}
       dpr={hq ? [1, 1.75] : 1}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onPointerDown={(e) => (drag.current = e.clientX)}
@@ -444,24 +608,38 @@ export default function SeatView3D({ seats, zones, selected, mode, template, cat
       style={{ touchAction: 'pan-y', cursor: fromSeat ? 'grab' : 'default' }}
     >
       <PerformanceMonitor onDecline={() => setHq(false)} />
-      <color attach="background" args={['#07050a']} />
-      <fog attach="fog" args={['#07050a', 30, 70]} />
+      <color attach="background" args={[stadium ? '#0b1020' : '#07050a']} />
+      <fog attach="fog" args={stadium ? ['#0b1020', 70, 140] : ['#07050a', 30, 70]} />
 
-      <Lighting template={tpl} showMode={Boolean(fromSeat)} category={category} />
-      <Hall template={tpl} carpet={textures.carpet} wood={textures.wood} />
+      {stadium ? (
+        <>
+          <StadiumLighting showMode={Boolean(fromSeat)} concert={concert} />
+          <Stadium concert={concert} wood={textures.wood} />
+        </>
+      ) : (
+        <>
+          <Lighting template={tpl} showMode={Boolean(fromSeat)} category={category} />
+          <Hall template={tpl} carpet={textures.carpet} wood={textures.wood} />
+        </>
+      )}
       {tpl === 'THEATER' && <Balcony />}
       <Tiers seats={seats} template={tpl} carpet={textures.carpet} />
-      <Seats seats={seats} zonesById={zonesById} selectedId={selected?.id} template={tpl} />
-      <StageScreen
-        videoUrl={videoUrl}
-        imageUrl={imageUrl}
-        width={tpl === 'THEATER' ? 8.5 : 8}
-        position={[0, STAGE_H + (tpl === 'THEATER' ? 5.4 : 4.1), -H.stageD + 0.45]}
-      />
-      <Performers category={category} floor={STAGE_H} stageWidth={H.stageW} />
+      <Seats seats={seats} zonesById={zonesById} selected={selected} template={tpl} />
+      {(!stadium || concert) && (
+        <group position={[0, 0, stadium ? H.stageZ : 0]}>
+          <StageScreen
+            videoUrl={videoUrl}
+            imageUrl={imageUrl}
+            width={stadium ? 14 : tpl === 'THEATER' ? 8.5 : 8}
+            position={[0, STAGE_H + (stadium ? 6 : tpl === 'THEATER' ? 5.4 : 4.1), -H.stageD + 0.45]}
+          />
+          <Performers category={category} floor={STAGE_H} stageWidth={H.stageW} />
+        </group>
+      )}
+      {stadium && !concert && <Performers category="DEPORTE" />}
 
       {!fromSeat && selected && (
-        <mesh position={[selected.x, selected.y + 1.8, selected.z]} rotation={[Math.PI, 0, 0]}>
+        <mesh position={[selected.x, selected.y + (stadium ? 3 : 1.8), selected.z]} rotation={[Math.PI, 0, 0]} scale={stadium ? 2.2 : 1}>
           <coneGeometry args={[0.32, 0.65, 16]} />
           <meshStandardMaterial color="#ffb21e" emissive="#ffb21e" emissiveIntensity={2} toneMapped={false} />
         </mesh>

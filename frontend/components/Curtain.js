@@ -16,14 +16,14 @@ export default function Curtain({ mode, message, sub, onDone }) {
   const closing = mode === 'close';
   const from = closing ? '-100%' : '0%';
   const to = closing ? '0%' : '-100%';
-  const delay = closing ? 0 : 0.9;
+  const delay = closing ? 0 : 0.35;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
 
   // Portal al <body>: así cubre toda la pantalla aunque un padre tenga transformaciones (animaciones).
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex overflow-hidden" aria-live="polite">
+    <div className={`fixed inset-0 z-[70] flex overflow-hidden ${closing ? '' : 'pointer-events-none'}`} aria-live="polite">
       <motion.div className={`h-full w-1/2 ${VELVET}`} initial={{ x: from }} animate={{ x: to }} transition={{ duration: 0.8, ease: EASE, delay }} />
       <motion.div
         className={`h-full w-1/2 ${VELVET}`}
@@ -36,7 +36,7 @@ export default function Curtain({ mode, message, sub, onDone }) {
         className="absolute inset-0 grid place-items-center px-6 text-center text-white"
         initial={{ opacity: closing ? 0 : 1, scale: closing ? 0.9 : 1 }}
         animate={{ opacity: closing ? 1 : [1, 1, 0], scale: closing ? 1 : [1, 1, 1.06] }}
-        transition={closing ? { delay: 0.45, duration: 0.4 } : { duration: 1.2, times: [0, 0.7, 1] }}
+        transition={closing ? { delay: 0.45, duration: 0.4 } : { duration: 0.75, times: [0, 0.6, 1] }}
       >
         <div className="flex flex-col items-center gap-4">
           <motion.span
