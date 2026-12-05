@@ -1,11 +1,14 @@
 // Cartelera ampliada: artistas y recintos reales de Lima, con fines de DEMOSTRACIÓN ACADÉMICA.
 // Ejecutar con: npm run db:seed:cartelera   (no borra los eventos de la demo principal)
-// ⚠️ Platea no vende entradas reales. Las fotos son genéricas (Unsplash), no afiches oficiales.
+// ⚠️ Platea no vende entradas reales. Los eventos reales usan su imagen oficial de difusión (Teleticket y prensa),
+// enlazada desde su fuente; los partidos (fechas ilustrativas) y El Cascanueces usan fotos genéricas de Unsplash.
 // Fechas y recintos según lo anunciado en Teleticket/Joinnus y prensa a dic. 2026; precios referenciales.
 import bcrypt from 'bcryptjs';
 import { prisma } from '../src/lib/prisma.js';
 import { createEvent } from '../src/services/events.service.js';
 
+// Imágenes oficiales de difusión de cada evento (se enlazan, no se copian al repositorio).
+const TT = (file) => `https://cdn.teleticket.com.pe/images/eventos/${file}`;
 const img = (id) => `https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=format&fit=crop`;
 const video = (id) => `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`;
 const at = (iso) => new Date(`${iso}-05:00`); // hora de Lima
@@ -64,7 +67,7 @@ const EVENTS = [
     startsAt: at('2027-04-02T19:30:00'),
     durationMin: 180,
     minAge: 0,
-    imageUrl: img('1459749411175-04bf5292ceea'),
+    imageUrl: 'https://mmo.aiircdn.com/766/6b09b565b2c312cf64c.jpg', // OIGO
     videoUrl: video(45568),
     prices: { VIP: 400, PLATEA: 180, MEZZANINE: 46 },
     description: 'La agrupación de cumbia más querida del Perú vuelve a Lima con la gira "El Secreto": nueve fechas que se agotaron en horas.' + OFICIAL('Teleticket'),
@@ -77,7 +80,7 @@ const EVENTS = [
     startsAt: at('2027-04-17T19:30:00'),
     durationMin: 180,
     minAge: 0,
-    imageUrl: img('1540039155733-5bb30b53aa14'),
+    imageUrl: 'https://www.infobae.com/resizer/v2/JG6K5QS5KZHRXDQPVHXLYFBUIM.jpg?auth=14296da9b90cd27974b0435182b76f2b583725dc83cc813006ab420a8899e381&smart=true&width=1200&height=630&quality=85', // Infobae
     videoUrl: video(45568),
     prices: { VIP: 400, PLATEA: 180, MEZZANINE: 46 },
     description: 'Otra noche de "El Secreto" en el Anfiteatro del Parque de la Exposición.' + OFICIAL('Teleticket'),
@@ -89,7 +92,7 @@ const EVENTS = [
     startsAt: at('2027-01-22T21:00:00'),
     durationMin: 150,
     minAge: 0,
-    imageUrl: img('1470229722913-7c0e2dbbafd3'),
+    imageUrl: TT('ven069v2_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 520, OCCIDENTE: 380, ORIENTE: 330, SUR: 190 },
     description: 'La Bichota regresa a Lima con su gira mundial. Mira desde el 3D cómo se ve el escenario desde el campo o desde las tribunas.' + OFICIAL('Teleticket'),
@@ -102,7 +105,7 @@ const EVENTS = [
     startsAt: at('2027-10-28T20:30:00'),
     durationMin: 140,
     minAge: 0,
-    imageUrl: img('1516450360452-9312f5e86fc7'),
+    imageUrl: TT('csi055_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 450, OCCIDENTE: 320, ORIENTE: 280, SUR: 160 },
     description: 'El Rey del reguetón presenta su gira de despedida en el Estadio Nacional.' + OFICIAL('Teleticket'),
@@ -115,7 +118,7 @@ const EVENTS = [
     startsAt: at('2027-09-14T19:00:00'),
     durationMin: 210,
     minAge: 14,
-    imageUrl: img('1498038432885-c6f3f1b912ee'),
+    imageUrl: TT('csi047_rs.jpg'),
     videoUrl: video(48507),
     prices: { CAMPO: 480, OCCIDENTE: 350, ORIENTE: 300, SUR: 180 },
     description: 'Una noche de metal pesado con dos leyendas del género en un mismo escenario.' + OFICIAL('Teleticket'),
@@ -128,7 +131,7 @@ const EVENTS = [
     startsAt: at('2027-04-03T20:00:00'),
     durationMin: 150,
     minAge: 0,
-    imageUrl: img('1429962714451-bb934ecdc4ec'),
+    imageUrl: TT('hys013_rs.jpg'),
     videoUrl: video(45568),
     prices: { CAMPO: 160, OCCIDENTE: 120, ORIENTE: 90, SUR: 42 },
     description: 'Medio siglo de salsa celebrado con sus grandes éxitos y una orquesta completa.' + OFICIAL('Teleticket'),
@@ -140,7 +143,7 @@ const EVENTS = [
     startsAt: at('2026-12-17T19:30:00'),
     durationMin: 90,
     minAge: 0,
-    imageUrl: img('1507838153414-b4b713384a76'),
+    imageUrl: 'https://diariocorreo.pe/resizer/v2/USGIZENNBVERFLMEVIHMOHK2QA.JPG?auth=e07b9d37ba74c1954a4deba0512b2a38c18a005f760e1e40e86ac4f1a4b68714&width=980&height=528&quality=75&smart=true', // Diario Correo
     videoUrl: video(45568),
     prices: { VIP: 120, PLATEA: 85, MEZZANINE: 45 },
     description: 'Villancicos y bandas sonoras navideñas en versión sinfónica, para ir en familia.' + OFICIAL('Joinnus'),
@@ -213,8 +216,6 @@ async function main() {
     create: { name: 'Cartelera Platea (demo)', email: 'cartelera@platea.dev', passwordHash: password, role: 'ORGANIZER' },
   });
 
-  // Rehacer solo esta cartelera (sin tocar la demo principal). No borra eventos con ventas.
-  await prisma.event.deleteMany({ where: { organizerId: org.id, orders: { none: {} } } });
 
   const venue = {};
   for (const v of VENUES) venue[v.slug] = await prisma.venue.upsert({ where: { slug: v.slug }, update: v, create: v });
@@ -223,6 +224,16 @@ async function main() {
   }
 
   for (const { venue: slug, trending, ...data } of EVENTS) {
+    // Si el evento ya existe, solo se actualizan sus textos e imágenes (mantiene su enlace y sus ventas).
+    const existing = await prisma.event.findFirst({ where: { organizerId: org.id, title: data.title } });
+    if (existing) {
+      await prisma.event.update({
+        where: { id: existing.id },
+        data: { imageUrl: data.imageUrl, videoUrl: data.videoUrl ?? null, description: data.description, startsAt: data.startsAt },
+      });
+      console.log(`  ${data.title} · actualizado`);
+      continue;
+    }
     const e = await createEvent(org.id, { ...data, venueId: venue[slug].id });
     await prisma.event.update({ where: { id: e.id }, data: { status: 'PUBLISHED' } });
     // Algo de público ya comprado para que el 3D muestre gente en las tribunas.
