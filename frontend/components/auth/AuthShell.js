@@ -20,7 +20,8 @@ export default function AuthShell({ children }) {
     <IntroCurtain />
     <div className="relative isolate overflow-hidden">
       {/* Fondo decorativo: luces de colores suaves y una trama de puntos */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      {/* La máscara desvanece el fondo hacia abajo: sin ella, las luces se cortaban en seco al final del bloque. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
         <motion.div
           className="absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-primary/20 blur-3xl"
           animate={{ x: isRegister ? '-60vw' : 0 }}
