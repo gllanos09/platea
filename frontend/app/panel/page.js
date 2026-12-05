@@ -26,9 +26,6 @@ export default async function PanelPage() {
           <Link href="/panel/equipo" className="btn-ghost">
             Personal de puerta
           </Link>
-          <Link href="/validar" className="btn-ghost">
-            Validar entradas
-          </Link>
           <Link href="/panel/eventos/nuevo" className="btn-primary">
             + Nuevo evento
           </Link>
