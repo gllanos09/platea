@@ -54,7 +54,12 @@ export default function EventsBrowser({ events }) {
   return (
     <>
       {/* Barra de filtros */}
-      <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <motion.div
+        initial={{ opacity: 0, y: -18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="card grid gap-3 p-4 shadow-lg shadow-night/5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]"
+      >
         <Field label="Busca tu próximo evento">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
@@ -64,13 +69,38 @@ export default function EventsBrowser({ events }) {
         <Select label="Fecha" value={date} onChange={setDate} options={DATES} />
         <Select label="Distrito" value={district} onChange={setDistrict} options={{ ALL: 'Todos', ...Object.fromEntries(districts.map((d) => [d, d])) }} />
         <Select label="Categoría" value={category} onChange={setCategory} options={{ ALL: 'Todas', ...Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.label])) }} />
-      </div>
+      </motion.div>
 
       <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
-          <p className="mt-1 text-sm text-muted">
-            {filtered.length} evento{filtered.length === 1 ? '' : 's'} en Lima
+          <AnimatePresence mode="wait">
+            <motion.h1
+              key={title}
+              initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+              className="text-3xl font-extrabold sm:text-4xl"
+            >
+              {title}
+            </motion.h1>
+          </AnimatePresence>
+          <motion.div
+            className="mt-2 h-1 rounded-full bg-gradient-to-r from-primary via-accent to-transparent"
+            initial={{ width: 0 }}
+            animate={{ width: 96 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+          />
+          <p className="mt-2 text-sm text-muted">
+            <motion.span
+              key={filtered.length}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mr-1 inline-grid min-w-6 place-items-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-bold text-white"
+            >
+              {filtered.length}
+            </motion.span>
+            evento{filtered.length === 1 ? '' : 's'} en Lima
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-muted">
@@ -91,10 +121,11 @@ export default function EventsBrowser({ events }) {
             <motion.div
               key={e.id}
               layout
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.35, delay: Math.min(i * 0.04, 0.25) }}
+              initial={{ opacity: 0, y: 48, scale: 0.92, rotateX: 12, filter: 'blur(8px)' }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, scale: 0.9, filter: 'blur(6px)' }}
+              transition={{ type: 'spring', stiffness: 110, damping: 16, delay: 0.25 + Math.min(i * 0.08, 0.6) }}
+              style={{ transformPerspective: 900 }}
             >
               <EventCard event={e} priority={i < 4} />
             </motion.div>

@@ -1,120 +1,133 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { History, ShieldCheck, UserRound } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import { api } from '@/lib/api';
-import { dateLong } from '@/lib/format';
+import ActivityList from '@/components/account/ActivityList';
+import NextEventCard from '@/components/account/NextEventCard';
+import ProfileForm from '@/components/account/ProfileForm';
+import ProfileHero from '@/components/account/ProfileHero';
+import SecurityForm from '@/components/account/SecurityForm';
+import StatsGrid from '@/components/account/StatsGrid';
+import { buildStats } from '@/components/account/stats';
 
-const ROLE_LABEL = { ADMIN: 'Administrador', ORGANIZER: 'Organizador', BUYER: 'Comprador' };
+const TABS = [
+  { id: 'perfil', label: 'Perfil', icon: UserRound },
+  { id: 'seguridad', label: 'Seguridad', icon: ShieldCheck },
+  { id: 'actividad', label: 'Actividad', icon: History },
+];
 
 export default function AccountSettings() {
-  const router = useRouter();
   const [user, setUser] = useState(null);
+  const [orders, setOrders] = useState(null);
   const [name, setName] = useState('');
-  const [profileMsg, setProfileMsg] = useState(null);
-  const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' });
-  const [pwMsg, setPwMsg] = useState(null);
-  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [tab, setTab] = useState('perfil');
 
   useEffect(() => {
-    api('/auth/me').then(({ user }) => {
-      setUser(user);
-      setName(user.name);
-    });
+    Promise.all([api('/auth/me'), api('/me/tickets').catch(() => ({ orders: [] }))])
+      .then(([{ user }, { orders }]) => {
+        setUser(user);
+        setName(user.name);
+        setOrders(orders);
+      })
+      .catch((err) => setError(err.message));
   }, []);
 
-  async function saveProfile(e) {
-    e.preventDefault();
-    setBusy('profile');
-    setProfileMsg(null);
-    try {
-      const { user: u } = await api('/auth/me', { method: 'PATCH', body: { name } });
-      setUser(u);
-      setProfileMsg({ ok: true, text: 'Nombre actualizado' });
-      router.refresh();
-    } catch (err) {
-      setProfileMsg({ ok: false, text: err.details?.[0]?.message ?? err.message });
-    } finally {
-      setBusy(null);
-    }
-  }
+  const stats = useMemo(() => buildStats(orders ?? []), [orders]);
 
-  async function changePassword(e) {
-    e.preventDefault();
-    setPwMsg(null);
-    if (pw.newPassword !== pw.confirm) return setPwMsg({ ok: false, text: 'Las contraseñas nuevas no coinciden' });
-    setBusy('pw');
-    try {
-      await api('/auth/password', { method: 'POST', body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword } });
-      setPw({ currentPassword: '', newPassword: '', confirm: '' });
-      setPwMsg({ ok: true, text: 'Contraseña actualizada' });
-    } catch (err) {
-      setPwMsg({ ok: false, text: err.details?.[0]?.message ?? err.message });
-    } finally {
-      setBusy(null);
-    }
+  if (error) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center">
+        <p className="font-semibold">No pudimos cargar tu cuenta</p>
+        <p className="mt-1 text-sm text-muted">{error}</p>
+        <button className="btn-primary mt-4" onClick={() => window.location.reload()}>Reintentar</button>
+      </div>
+    );
   }
-
-  if (!user) return <p className="p-10 text-center text-muted">Cargando…</p>;
+  if (!user || !orders) return <AccountSkeleton />;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Reveal>
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Mi cuenta</h1>
-        <p className="mt-1 text-muted">
-          {ROLE_LABEL[user.role]} · miembro desde el {dateLong(user.createdAt)}
-        </p>
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-12">
+      <Reveal y={16}>
+        <ProfileHero user={user} displayName={name} totalTickets={stats.totalTickets} />
       </Reveal>
 
-      <div className="mt-8 space-y-6">
-        <Reveal delay={0.05}>
-          <form onSubmit={saveProfile} className="card space-y-4 p-6">
-            <h2 className="text-lg font-semibold">Perfil</h2>
-            <label className="block">
-              <span className="mb-1.5 block text-sm text-muted">Nombre</span>
-              <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm text-muted">Correo</span>
-              <input className="input opacity-70" value={user.email} disabled />
-            </label>
-            <div className="flex items-center gap-3">
-              <button className="btn-primary" disabled={busy === 'profile' || name.trim() === user.name}>
-                Guardar cambios
-              </button>
-              {profileMsg && <Msg {...profileMsg} />}
-            </div>
-          </form>
-        </Reveal>
+      <StatsGrid stats={stats} />
 
-        <Reveal delay={0.1}>
-          <form onSubmit={changePassword} className="card space-y-4 p-6">
-            <h2 className="text-lg font-semibold">Cambiar contraseña</h2>
-            {[
-              ['currentPassword', 'Contraseña actual', 'current-password'],
-              ['newPassword', 'Nueva contraseña (mínimo 8 caracteres)', 'new-password'],
-              ['confirm', 'Repite la nueva contraseña', 'new-password'],
-            ].map(([k, label, ac]) => (
-              <label key={k} className="block">
-                <span className="mb-1.5 block text-sm text-muted">{label}</span>
-                <input className="input" type="password" autoComplete={ac} value={pw[k]} onChange={(e) => setPw((p) => ({ ...p, [k]: e.target.value }))} />
-              </label>
-            ))}
-            <div className="flex items-center gap-3">
-              <button className="btn-primary" disabled={busy === 'pw' || !pw.currentPassword || !pw.newPassword}>
-                Actualizar contraseña
-              </button>
-              {pwMsg && <Msg {...pwMsg} />}
-            </div>
-          </form>
-        </Reveal>
+      <NextEventCard event={stats.nextEvent} />
 
+      <div>
+        <div role="tablist" aria-label="Secciones de la cuenta" className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1">
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                id={`tab-${id}`}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                aria-controls={`panel-${id}`}
+                onClick={() => setTab(id)}
+                className={`relative flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                  active ? 'text-white' : 'text-muted hover:text-foreground'
+                }`}
+              >
+                {active && (
+                  <motion.span layoutId="account-tab" className="absolute inset-0 rounded-full bg-night" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />
+                )}
+                <Icon className="relative size-4" aria-hidden />
+                <span className="relative">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            id={`panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${tab}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="mt-5"
+          >
+            {tab === 'perfil' && (
+              <ProfileForm
+                user={user}
+                name={name}
+                onNameChange={setName}
+                onSaved={(updated) => {
+                  setUser(updated);
+                  setName(updated.name);
+                }}
+              />
+            )}
+            {tab === 'seguridad' && <SecurityForm />}
+            {tab === 'actividad' && <ActivityList orders={orders} />}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
 }
 
-function Msg({ ok, text }) {
-  return <span className={`text-sm ${ok ? 'text-success' : 'text-danger'}`}>{ok ? '✓ ' : ''}{text}</span>;
+function AccountSkeleton() {
+  return (
+    <div className="mx-auto max-w-5xl animate-pulse space-y-6 px-4 py-8 sm:py-12" aria-busy="true" aria-label="Cargando tu cuenta">
+      <div className="h-64 rounded-3xl bg-night/90 sm:h-48" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-32 rounded-2xl bg-surface-2" />
+        ))}
+      </div>
+      <div className="h-44 rounded-3xl bg-surface-2" />
+    </div>
+  );
 }
