@@ -158,7 +158,7 @@ export default function EventStats({ eventId }) {
             <p className="mt-3 text-sm text-muted">Sin compras todavía.</p>
           )}
         </section>
-        <CheckInBox onDone={load} />
+        <CheckInBox onDone={load} initialMode="manual" />
       </div>
 
       <details className="mt-6 text-sm text-muted">

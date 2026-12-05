@@ -15,7 +15,7 @@ export default async function ValidarPage() {
       </span>
       <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">Puerta de ingreso</h1>
       <p className="mt-1 mb-6 text-muted">
-        {user?.name ? `${user.name.split(' ')[0]}, cada` : 'Cada'} entrada solo puede usarse una vez. Escanea o escribe el código del QR.
+        {user?.name ? `${user.name.split(' ')[0]}, cada` : 'Cada'} entrada solo puede usarse una vez. Escanea su QR con la cámara o escribe el código.
       </p>
       <CheckInBox />
     </div>
