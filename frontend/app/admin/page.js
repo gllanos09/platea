@@ -12,6 +12,7 @@ export default async function AdminPage() {
     serverApi('/auth/me', { auth: true }).catch(() => null),
   ]);
   const users = data?.users ?? [];
+  const organizers = users.filter((u) => u.role === 'ORGANIZER').map(({ id, name }) => ({ id, name }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -35,7 +36,7 @@ export default async function AdminPage() {
       )}
 
       <div className="mt-8">
-        <AdminCreateUser organizers={users.filter((u) => u.role === 'ORGANIZER').map(({ id, name }) => ({ id, name }))} />
+        <AdminCreateUser organizers={organizers} />
       </div>
 
       <div className="card mt-4 overflow-x-auto">
@@ -59,8 +60,14 @@ export default async function AdminPage() {
                 <td className="px-4 py-3">{u.purchases}</td>
                 <td className="px-4 py-3 text-muted">{dateShort(u.createdAt)}</td>
                 <td className="px-4 py-3">
-                  <RoleSelect userId={u.id} role={u.role} disabled={u.id === me?.user?.id} />
-                  {u.role === 'STAFF' && u.organizer && <p className="mt-0.5 text-xs text-muted">de {u.organizer.name}</p>}
+                  <RoleSelect
+                    userId={u.id}
+                    userName={u.name}
+                    role={u.role}
+                    organizerName={u.organizer?.name}
+                    organizers={organizers}
+                    disabled={u.id === me?.user?.id}
+                  />
                 </td>
               </tr>
             ))}

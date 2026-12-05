@@ -4,7 +4,18 @@ import { prisma } from '../lib/prisma.js';
 import { badRequest, conflict } from '../lib/httpError.js';
 import { toNumber } from '../services/events.service.js';
 
-export const roleSchema = z.object({ role: z.enum(['ADMIN', 'ORGANIZER', 'BUYER']) });
+export const roleSchema = z
+  .object({
+    role: z.enum(['ADMIN', 'ORGANIZER', 'BUYER', 'STAFF']),
+    organizerId: z.string().uuid().optional().nullable(),
+  })
+  .refine((d) => d.role !== 'STAFF' || d.organizerId, { message: 'Elige el organizador para el que trabaja', path: ['organizerId'] });
+
+// El personal de puerta siempre pertenece a una cuenta de organizador.
+async function assertOrganizer(organizerId) {
+  const org = await prisma.user.findUnique({ where: { id: organizerId }, select: { role: true } });
+  if (org?.role !== 'ORGANIZER') throw badRequest('El personal de puerta debe pertenecer a un organizador');
+}
 
 // Alta manual: el admin crea la cuenta con su rol, sin que la persona tenga que registrarse primero.
 export const createUserSchema = z
@@ -20,10 +31,7 @@ export const createUserSchema = z
 export async function createUser(req, res) {
   const { name, email, password, role, organizerId } = req.body;
   if (await prisma.user.findUnique({ where: { email } })) throw conflict('Ya existe una cuenta con ese correo');
-  if (role === 'STAFF') {
-    const org = await prisma.user.findUnique({ where: { id: organizerId }, select: { role: true } });
-    if (org?.role !== 'ORGANIZER') throw badRequest('El personal de puerta debe pertenecer a un organizador');
-  }
+  if (role === 'STAFF') await assertOrganizer(organizerId);
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
     data: { name, email, passwordHash, role, organizerId: role === 'STAFF' ? organizerId : null },
@@ -51,8 +59,19 @@ export async function listUsers(_req, res) {
 export async function changeRole(req, res) {
   const { id } = req.valid.params;
   if (id === req.user.id) throw badRequest('No puedes cambiar tu propio rol');
-  // Si deja de ser personal de puerta, ya no pertenece a ningún organizador.
-  const user = await prisma.user.update({ where: { id }, data: { role: req.body.role, organizerId: null }, select: { id: true, role: true } });
+  const { role, organizerId } = req.body;
+  if (role === 'STAFF') {
+    if (id === organizerId) throw badRequest('Una cuenta no puede ser personal de sí misma');
+    await assertOrganizer(organizerId);
+    const events = await prisma.event.count({ where: { organizerId: id } });
+    if (events) throw badRequest('Esta cuenta tiene eventos propios: no puede pasar a personal de puerta');
+  }
+  // Solo el personal de puerta queda ligado a un organizador.
+  const user = await prisma.user.update({
+    where: { id },
+    data: { role, organizerId: role === 'STAFF' ? organizerId : null },
+    select: { id: true, role: true, organizer: { select: { name: true } } },
+  });
   res.json({ user });
 }
 
